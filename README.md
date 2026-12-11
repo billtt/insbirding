@@ -1,19 +1,19 @@
 # InsBirding
 
-**Instant birding, on your device.**
+**From shutter to bird ID, automatically.**
 
-An iPhone and iPad app that receives photos from your camera via FTP and identifies birds on-device.
+Real-time, on-device bird identification for iPhone and iPad, with automatic photo transfers from your camera via FTP.
 
 [中文](#中文) · [English](#english)
 
 ## 中文
 
-InsBirding 将 iPhone 或 iPad 变成随身观鸟工作台。相机拍摄后，通过 FTP 将照片传到 App，自动找出画面中的鸟、放大裁剪并使用 BioCLIP 在本机识别，让你边拍边看，也能在观鸟结束后整理记录。
+**拍摄后自动传图，随即在本机识鸟。** InsBirding 让你在拍鸟现场边拍边看识别结果：相机开启自动 FTP 传输后，照片会在拍摄后自动送到 iPhone 或 iPad，App 接收后便自动找鸟、裁剪，并使用 BioCLIP 在本机识别。整个过程无需逐张导入或手动启动识别，让识鸟自然融入拍摄过程。
 
 ### 主要功能
 
-- **本地识鸟**：检测和分类都在设备上完成，覆盖全球鸟种，显示中文名、英文名、学名及候选相对分数，无需云端识别服务。
-- **相机传图**：内置 FTP 接收服务；支持同一 Wi-Fi 组网，也提供 iPhone 个人热点的地址识别和连接支持。
+- **拍摄即自动传输**：相机拍完自动通过 FTP 发送照片，App 持续接收；支持同一 Wi-Fi 组网，也提供 iPhone 个人热点的地址识别和连接支持。
+- **收到即自动识别**：照片接收后自动进行本地检测和分类，随处理完成显示鸟名与放大图，方便拍摄时即时查看。覆盖全球鸟种，提供中文名、英文名、学名及候选相对分数，无需云端识别服务。
 - **按连拍批次整理**：利用支持的相机元数据区分每次快门连拍，在批次之间和批次内浏览。鸟名与代表照片可分别选择并保存。
 - **多鸟识别**：分别框选、裁剪和识别画面中的多只鸟，点击鸟框切换目标，同时查看全图与放大图。
 - **便捷查看**：适配 iPhone 竖屏和 iPad 横屏；支持日期筛选、全屏缩放、空闲时跟随新批次，以及确认后按批删除。
@@ -23,7 +23,7 @@ InsBirding 将 iPhone 或 iPad 变成随身观鸟工作台。相机拍摄后，�
 ### 使用流程
 
 1. 将相机和接收设备接入同一局域网，在 App 中启动 FTP，按显示的地址配置相机自动传送 JPEG。
-2. 拍摄后查看自动分批和识别结果，按需选择鸟名及代表照片。
+2. 按下快门，照片自动传入 App 并随即进行本地识别；边拍边查看结果，按需选择鸟名及代表照片。
 3. 观鸟结束后按日期导出记录，在电脑上继续整理照片。
 
 ### 当前范围
@@ -35,12 +35,12 @@ InsBirding 将 iPhone 或 iPad 变成随身观鸟工作台。相机拍摄后，�
 
 ## English
 
-InsBirding turns your iPhone or iPad into a portable birding workstation. Photos arrive from your camera over FTP, birds are detected and cropped automatically, and BioCLIP identifies them on-device. Review sightings while shooting, then organize your records afterward.
+**Identify birds as you shoot.** With automatic FTP transfer enabled on your camera, each photo is sent to your iPhone or iPad after capture. InsBirding receives it and automatically detects, crops and identifies birds locally with BioCLIP, showing results as they become ready. Keep shooting and check bird IDs in the field, without importing each photo or starting identification manually.
 
 ### Features
 
-- **On-device identification**: local detection and classification across a global bird vocabulary, with Chinese, English and scientific names and relative candidate scores. No cloud inference service is required.
-- **Camera transfers**: a built-in FTP receiver for a shared Wi-Fi network, with address discovery and connection support for iPhone Personal Hotspot.
+- **Automatic transfers after capture**: your camera sends photos over FTP as you shoot, and the app keeps receiving them. Supports a shared Wi-Fi network, with address discovery and connection support for iPhone Personal Hotspot.
+- **Automatic identification on arrival**: received photos enter local detection and classification automatically, with bird names and enlarged crops appearing as processing finishes. Identify birds while shooting, across a global bird vocabulary, with Chinese, English and scientific names and relative scores. No cloud inference service is required.
 - **Burst-based organization**: use supported camera metadata to separate shutter bursts. Browse between and within batches, and save species and representative-photo selections independently.
 - **Multiple birds per photo**: detect, crop and classify birds individually. Tap a bounding box to switch targets and compare the full image with an enlarged crop.
 - **Field-friendly review**: layouts for portrait iPhone and landscape iPad, date filtering, full-screen zoom, automatic following of new batches when idle, and batch deletion with confirmation.
@@ -50,7 +50,7 @@ InsBirding turns your iPhone or iPad into a portable birding workstation. Photos
 ### Workflow
 
 1. Connect the camera and receiving device to the same local network. Start FTP in the app and configure the camera to send JPEGs automatically to the displayed address.
-2. Shoot, review the resulting batches, and select species and representative photos as needed.
+2. Press the shutter: photos transfer automatically and enter on-device identification as they arrive. Review results while shooting, and select species and representative photos as needed.
 3. Export records by date and continue organizing your photos on a computer.
 
 ### Current scope
