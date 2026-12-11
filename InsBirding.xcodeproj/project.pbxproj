@@ -1,0 +1,617 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */; };
+		3189B6CB5C033E6F6286FDB5 /* PhotoIOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */; };
+		4C33FFE74F97A287708A4CBC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 30330C6379009BB74C0594A0 /* Assets.xcassets */; };
+		58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */; };
+		8591004879248570E048D719 /* InsBirdingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3A435DD11D6BF3520939D77C /* InsBirdingCore */; };
+		96DE7098DB1CC11C9A01C796 /* OnDeviceBioCLIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */; };
+		BB30FA356CD84AB5C33C0783 /* InsBirdingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 404FCC8B735136B328363790 /* InsBirdingCore */; };
+		BF05CB8535D14B5ABBA50ADF /* PhotoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA46092A5348358CC66B505D /* PhotoViews.swift */; };
+		C37960E1BCDB95FCBF330F40 /* InsBirdingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */; };
+		CC60ABA4C52330C8E54B9D54 /* BatchEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1574A6B5204479B778FF0D09 /* BatchEditingTests.swift */; };
+		D06FEB10738D1E44D85C2814 /* InteractionMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062E2669948B474CF6FCF295 /* InteractionMonitor.swift */; };
+		D3F5CF8C0F1B1DFA9A756373 /* PhotoLibraryAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */; };
+		F9C7E9983FE66FCF8AA6979A /* LocalPhotoProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */; };
+		FDEBC8828B52335FFD4FF0EA /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF93CFD6E3974E586B954465 /* Store.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		52542638C5F30180A2A580E5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 858328BF0986BF094DB6C9D1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 84BE1EFC0723558967F2E925;
+			remoteInfo = InsBirding;
+		};
+		E4ED948DEA68156A36B0F3FD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 858328BF0986BF094DB6C9D1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 84BE1EFC0723558967F2E925;
+			remoteInfo = InsBirding;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		062E2669948B474CF6FCF295 /* InteractionMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionMonitor.swift; sourceTree = "<group>"; };
+		0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoIOTests.swift; sourceTree = "<group>"; };
+		1574A6B5204479B778FF0D09 /* BatchEditingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchEditingTests.swift; sourceTree = "<group>"; };
+		19CCA2FB23C619D61703D1B8 /* InsBirding.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = InsBirding.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		22EDD6571BD905946D9A2F68 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		30330C6379009BB74C0594A0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsBirdingApp.swift; sourceTree = "<group>"; };
+		555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPhotoProcessing.swift; sourceTree = "<group>"; };
+		6A56BE768D3FB345AA42D8EF /* InsBirdingAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsBirdingAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FTPReceiver.swift; sourceTree = "<group>"; };
+		7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryAccess.swift; sourceTree = "<group>"; };
+		881D1CEEE62AD9A85898AE77 /* InsBirdingUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsBirdingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceBioCLIP.swift; sourceTree = "<group>"; };
+		B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsBirdingUITests.swift; sourceTree = "<group>"; };
+		C56615ACF87EEE81F68B1E7F /* insbirding */ = {isa = PBXFileReference; lastKnownFileType = folder; name = insbirding; path = .; sourceTree = SOURCE_ROOT; };
+		CA46092A5348358CC66B505D /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
+		FF93CFD6E3974E586B954465 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0F8A01B8A8B280B79090158A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB30FA356CD84AB5C33C0783 /* InsBirdingCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		275A45F230D379BF0BF7CBB7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8591004879248570E048D719 /* InsBirdingCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		16F4BAE2C13152C1E6C527A3 /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				1574A6B5204479B778FF0D09 /* BatchEditingTests.swift */,
+				0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */,
+			);
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+		1D2A609F9565684B41A95C10 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		4C71C353AC4881129154A38A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				30330C6379009BB74C0594A0 /* Assets.xcassets */,
+				6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */,
+				22EDD6571BD905946D9A2F68 /* Info.plist */,
+				412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */,
+				062E2669948B474CF6FCF295 /* InteractionMonitor.swift */,
+				555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */,
+				A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */,
+				7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */,
+				CA46092A5348358CC66B505D /* PhotoViews.swift */,
+				FF93CFD6E3974E586B954465 /* Store.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		645B6B1D5A6FE000A2FBD0D0 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C56615ACF87EEE81F68B1E7F /* insbirding */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		79CB2A2B3E896CC8A156251E = {
+			isa = PBXGroup;
+			children = (
+				4C71C353AC4881129154A38A /* App */,
+				16F4BAE2C13152C1E6C527A3 /* AppTests */,
+				645B6B1D5A6FE000A2FBD0D0 /* Packages */,
+				1D2A609F9565684B41A95C10 /* UITests */,
+				8CBB51D28173A62588405368 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8CBB51D28173A62588405368 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				19CCA2FB23C619D61703D1B8 /* InsBirding.app */,
+				6A56BE768D3FB345AA42D8EF /* InsBirdingAppTests.xctest */,
+				881D1CEEE62AD9A85898AE77 /* InsBirdingUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		094FB7988B43F4D1E51A7594 /* InsBirdingUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 565FDE21567E2900A14A8B1C /* Build configuration list for PBXNativeTarget "InsBirdingUITests" */;
+			buildPhases = (
+				B725094EB8CCB4E920FB7911 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6160B861CC563C687BAD6EF6 /* PBXTargetDependency */,
+			);
+			name = InsBirdingUITests;
+			packageProductDependencies = (
+			);
+			productName = InsBirdingUITests;
+			productReference = 881D1CEEE62AD9A85898AE77 /* InsBirdingUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		84BE1EFC0723558967F2E925 /* InsBirding */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C6C0B4E00FDE0C07EBEC2B2 /* Build configuration list for PBXNativeTarget "InsBirding" */;
+			buildPhases = (
+				5C6D168C40A2D1B0102EF135 /* Sources */,
+				92C37673E2841BBD04A19B71 /* Resources */,
+				275A45F230D379BF0BF7CBB7 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = InsBirding;
+			packageProductDependencies = (
+				3A435DD11D6BF3520939D77C /* InsBirdingCore */,
+			);
+			productName = InsBirding;
+			productReference = 19CCA2FB23C619D61703D1B8 /* InsBirding.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F22A5F6B61F6EA5AC3C6F3F4 /* InsBirdingAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AEA5A1F177D643EC7ADD5AC5 /* Build configuration list for PBXNativeTarget "InsBirdingAppTests" */;
+			buildPhases = (
+				9C90E70786CE3736A2DA6A47 /* Sources */,
+				0F8A01B8A8B280B79090158A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				248A1FC3CF3248AFFB9B479A /* PBXTargetDependency */,
+			);
+			name = InsBirdingAppTests;
+			packageProductDependencies = (
+				404FCC8B735136B328363790 /* InsBirdingCore */,
+			);
+			productName = InsBirdingAppTests;
+			productReference = 6A56BE768D3FB345AA42D8EF /* InsBirdingAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		858328BF0986BF094DB6C9D1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					094FB7988B43F4D1E51A7594 = {
+						TestTargetID = 84BE1EFC0723558967F2E925;
+					};
+					84BE1EFC0723558967F2E925 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A557C143D29378E554C28EC5 /* Build configuration list for PBXProject "InsBirding" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 79CB2A2B3E896CC8A156251E;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				52AB4BE810642D6AC3CFAD7F /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8CBB51D28173A62588405368 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				84BE1EFC0723558967F2E925 /* InsBirding */,
+				F22A5F6B61F6EA5AC3C6F3F4 /* InsBirdingAppTests */,
+				094FB7988B43F4D1E51A7594 /* InsBirdingUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		92C37673E2841BBD04A19B71 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C33FFE74F97A287708A4CBC /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5C6D168C40A2D1B0102EF135 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */,
+				246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */,
+				D06FEB10738D1E44D85C2814 /* InteractionMonitor.swift in Sources */,
+				F9C7E9983FE66FCF8AA6979A /* LocalPhotoProcessing.swift in Sources */,
+				96DE7098DB1CC11C9A01C796 /* OnDeviceBioCLIP.swift in Sources */,
+				D3F5CF8C0F1B1DFA9A756373 /* PhotoLibraryAccess.swift in Sources */,
+				BF05CB8535D14B5ABBA50ADF /* PhotoViews.swift in Sources */,
+				FDEBC8828B52335FFD4FF0EA /* Store.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9C90E70786CE3736A2DA6A47 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC60ABA4C52330C8E54B9D54 /* BatchEditingTests.swift in Sources */,
+				3189B6CB5C033E6F6286FDB5 /* PhotoIOTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B725094EB8CCB4E920FB7911 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C37960E1BCDB95FCBF330F40 /* InsBirdingUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		248A1FC3CF3248AFFB9B479A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 84BE1EFC0723558967F2E925 /* InsBirding */;
+			targetProxy = E4ED948DEA68156A36B0F3FD /* PBXContainerItemProxy */;
+		};
+		6160B861CC563C687BAD6EF6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 84BE1EFC0723558967F2E925 /* InsBirding */;
+			targetProxy = 52542638C5F30180A2A580E5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		26A2D42B54539FCA970E75B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		62F3E3F1CAF935DBCE74FB63 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = InsBirding;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "拍摄鸟类照片并在本机识别。";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "接收同一 Wi-Fi 中相机传来的照片，并在本机识别鸟类。";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将当前放大的鸟图保存到系统相册。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.insbirding.debug;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		804D0BFDC955E37024AC8795 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = InsBirding;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "拍摄鸟类照片并在本机识别。";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "接收同一 Wi-Fi 中相机传来的照片，并在本机识别鸟类。";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将当前放大的鸟图保存到系统相册。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.insbirding.debug;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BB2A8B5330A63445A5590EF9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D70E190C60F3FB7D7C8026D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.insbirding.debug.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = InsBirding;
+			};
+			name = Debug;
+		};
+		E6B6D316AC933CFB40B8796F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.insbirding.debug.apptests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InsBirding.app/InsBirding";
+			};
+			name = Release;
+		};
+		ECAFF589196122816B125885 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.insbirding.debug.apptests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InsBirding.app/InsBirding";
+			};
+			name = Debug;
+		};
+		F7E3A085FBEA6256C2F37553 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.insbirding.debug.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = InsBirding;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0C6C0B4E00FDE0C07EBEC2B2 /* Build configuration list for PBXNativeTarget "InsBirding" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				804D0BFDC955E37024AC8795 /* Debug */,
+				62F3E3F1CAF935DBCE74FB63 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		565FDE21567E2900A14A8B1C /* Build configuration list for PBXNativeTarget "InsBirdingUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D70E190C60F3FB7D7C8026D0 /* Debug */,
+				F7E3A085FBEA6256C2F37553 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A557C143D29378E554C28EC5 /* Build configuration list for PBXProject "InsBirding" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26A2D42B54539FCA970E75B1 /* Debug */,
+				BB2A8B5330A63445A5590EF9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AEA5A1F177D643EC7ADD5AC5 /* Build configuration list for PBXNativeTarget "InsBirdingAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ECAFF589196122816B125885 /* Debug */,
+				E6B6D316AC933CFB40B8796F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		52AB4BE810642D6AC3CFAD7F /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3A435DD11D6BF3520939D77C /* InsBirdingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InsBirdingCore;
+		};
+		404FCC8B735136B328363790 /* InsBirdingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InsBirdingCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 858328BF0986BF094DB6C9D1 /* Project object */;
+}

@@ -1,0 +1,48 @@
+# Local builds and IDE state
+.build/
+.swiftpm/
+build/
+build-simulator/
+DerivedData/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.xcresult/
+*.ipa
+*.dSYM/
+
+# Private research data, photographs, exports, logs and device backups
+work/
+outputs/
+models/
+test-data/
+*.log
+
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+.token
+*.p12
+*.p8
+*.mobileprovision
+local-config.json
+*.xcconfig.local
+
+# Model weights and converted artifacts (installed separately)
+*.mlpackage/
+*.mlmodelc/
+*.mlmodel
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
