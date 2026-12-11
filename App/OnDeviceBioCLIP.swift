@@ -76,7 +76,7 @@ actor OnDeviceBioCLIP {
         FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("LocalBirding",isDirectory:true)
     }
     static var available: Bool {
-        FileManager.default.fileExists(atPath:assetFolder.appendingPathComponent("Models/BioCLIPBirds.mlmodelc").path)
+        FileManager.default.fileExists(atPath:ModelLocations.models.appendingPathComponent("BioCLIPBirds.mlmodelc").path)
     }
     private var detector: MLModel?
     private var model: MLModel?
@@ -85,7 +85,7 @@ actor OnDeviceBioCLIP {
     private func load(compute: String) throws {
         if model != nil && modelCompute == compute { return }
         model=nil
-        let folder=Self.assetFolder.appendingPathComponent("Models")
+        let folder=ModelLocations.models
         labels=try JSONDecoder().decode([LocalBirdLabel].self,from:Data(contentsOf:folder.appendingPathComponent("bird_labels.json")))
         let config=MLModelConfiguration()
         switch compute {
@@ -98,13 +98,14 @@ actor OnDeviceBioCLIP {
         modelCompute=compute
     }
     static var pipelineAvailable: Bool {
-        available && FileManager.default.fileExists(atPath:assetFolder.appendingPathComponent("Models/BirdDetector960.mlmodelc").path)
+        available && FileManager.default.fileExists(atPath:ModelLocations.models.appendingPathComponent("BirdDetector960.mlmodelc").path)
     }
+    func reset() { model=nil;detector=nil;labels=[];modelCompute=nil }
     func prepare() throws {
         try load(compute:"neural")
         if detector == nil {
             let config=MLModelConfiguration();config.computeUnits = .all
-            detector=try MLModel(contentsOf:Self.assetFolder.appendingPathComponent("Models/BirdDetector960.mlmodelc"),configuration:config)
+            detector=try MLModel(contentsOf:ModelLocations.models.appendingPathComponent("BirdDetector960.mlmodelc"),configuration:config)
         }
     }
     func recognize(url:URL,filename:String) throws -> Recognition {

@@ -10,7 +10,12 @@ targets:
   InsBirding:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: [Resources/OfflineModels]
+      - path: App/Resources/OfflineModels
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: InsBirdingCore
     settings:

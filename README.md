@@ -22,13 +22,13 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 
 ### 使用流程
 
-1. 将相机和接收设备接入同一局域网，在 App 中启动 FTP，按显示的地址配置相机自动传送 JPEG。
+1. 首次启动按提示下载并安装模型。将相机和接收设备接入同一局域网，在 App 中启动 FTP，按显示的地址配置相机自动传送 JPEG。
 2. 按下快门，照片自动传入 App 并随即进行本地识别；边拍边查看结果，按需选择鸟名及代表照片。
 3. 观鸟结束后按日期导出记录，在电脑上继续整理照片。
 
 ### 当前范围
 
-- 项目正在开发中；识别模型需单独准备。照片接收与识别期间请保持 App 在前台，锁屏后无法保证持续接收。
+- 项目正在开发中；首次启动可从本项目 GitHub Releases 下载并安装约 1.31 GB 模型，之后即可离线识别。照片接收与识别期间请保持 App 在前台，锁屏后无法保证持续接收。
 - 候选分数表示模型的相对判断，不是经过校准的识别准确率。小鸟、遮挡和相似鸟种仍可能漏检或误识别，需要人工核对。
 - 自动分批依赖相机元数据，目前主要验证了 Sony α7 V。个人热点适配仍需完成相机端到端验证。
 - 时间和地点取自照片元数据，缺失时留空；当前不记录手机轨迹。导出不包含照片文件，也暂不提供直接上传 eBird 或可直接导入 eBird 的清单。
@@ -49,13 +49,13 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 
 ### Workflow
 
-1. Connect the camera and receiving device to the same local network. Start FTP in the app and configure the camera to send JPEGs automatically to the displayed address.
+1. On first launch, download and install the models when prompted. Connect the camera and receiving device to the same local network. Start FTP in the app and configure the camera to send JPEGs automatically to the displayed address.
 2. Press the shutter: photos transfer automatically and enter on-device identification as they arrive. Review results while shooting, and select species and representative photos as needed.
 3. Export records by date and continue organizing your photos on a computer.
 
 ### Current scope
 
-- This is an app under development; model assets must be prepared separately. Keep the app in the foreground while receiving and identifying photos. Continuous reception while locked is not guaranteed.
+- This app is under development. On first launch, download and install approximately 1.31 GB of models from this project’s GitHub Releases, then identify birds offline. Keep the app in the foreground while receiving and identifying photos. Continuous reception while locked is not guaranteed.
 - Candidate scores are relative model scores, not calibrated accuracy estimates. Small, obscured or similar-looking birds may be missed or misidentified; review the results.
 - Automatic burst grouping depends on camera metadata and has primarily been validated with the Sony α7 V. Camera-to-iPhone Personal Hotspot validation is still pending.
 - Time and location come from photo metadata and remain empty when absent; phone location tracking is not implemented. Exports contain records rather than image files. Direct eBird upload and import-ready eBird checklists are not yet available.
@@ -63,3 +63,5 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 ---
 
 开发与构建说明 / Development and build instructions: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+
+开源许可 / License: [AGPL-3.0](LICENSE) · 模型来源 / Model sources: [说明 / Notices](docs/MODEL_SOURCES.md)

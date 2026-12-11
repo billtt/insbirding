@@ -18,6 +18,7 @@ import InsBirdingCore
     private var ftpGeneration=UUID()
     @Published var processing = false
     @Published var localBenchmarkRunning = false
+    @Published private(set) var localModelsReady=false
     @Published var localModelStatus = "正在准备本地模型。"
     @Published var localCompute = "all"
     @Published var ftpPassword: String { didSet { UserDefaults.standard.set(ftpPassword,forKey:"ftpPassword") } }
@@ -253,17 +254,20 @@ import InsBirdingCore
         pending = retryable.map(\.id)
         runQueue()
     }
-    func prepareLocalModels() async {
+    @discardableResult func prepareLocalModels() async -> Bool {
+        localModelsReady=false
+        guard OnDeviceBioCLIP.pipelineAvailable else { localModelStatus="首次使用请下载识别模型。";message=localModelStatus;return false }
         let started=ProcessInfo.processInfo.systemUptime
         do {
             try await OnDeviceBioCLIP.shared.prepare()
+            localModelsReady=true
             localModelStatus="本地模型已就绪 · BioCLIP 2.5"
             #if DEBUG
             let readiness:[String:Any]=["state":"ready","seconds":ProcessInfo.processInfo.systemUptime-started,"timestamp":ISO8601DateFormatter().string(from:Date()),"classification":"cpuAndNeuralEngine","detection":"all"]
             if let data=try? JSONSerialization.data(withJSONObject:readiness,options:.sortedKeys) { try? data.write(to:OnDeviceBioCLIP.assetFolder.appendingPathComponent("ready.json"),options:.atomic) }
             #endif
-            message="照片在本机识别，无需 Mac 或互联网。";retryPending()
-        } catch { localModelStatus="本地模型加载失败：\(error.localizedDescription)";message=localModelStatus }
+            message="照片在本机识别，无需 Mac 或互联网。";retryPending();return true
+        } catch { localModelStatus="本地模型加载失败：\(error.localizedDescription)";message=localModelStatus;return false }
     }
     func runLocalBenchmark() async {
         guard !localBenchmarkRunning else { return }
@@ -281,10 +285,10 @@ import InsBirdingCore
         } catch { localModelStatus="本机测试失败："+error.localizedDescription }
     }
     private func runQueue() {
-        guard !processing,!localBenchmarkRunning,!pending.isEmpty else { return }
+        guard localModelsReady,!processing,!localBenchmarkRunning,!pending.isEmpty else { return }
         processing=true
         Task {
-            while !pending.isEmpty {
+            while localModelsReady,!pending.isEmpty {
                 let id=pending.removeFirst()
                 guard let photo=batches.flatMap(\.photos).first(where:{$0.id==id}) else { continue }
                 message="正在识别 \(photo.filename) · 队列 \(pending.count)"

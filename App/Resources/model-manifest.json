@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "version": "models-v1",
+  "baseURL": "https://github.com/billtt/insbirding/releases/download/models-v1/",
+  "totalBytes": 1307406209,
+  "requiredFreeBytes": 4500000000,
+  "labelCount": 10785,
+  "files": [
+    {
+      "path": "BioCLIPBirds.mlpackage/Manifest.json",
+      "asset": "BioCLIPBirds.mlpackage--Manifest.json",
+      "bytes": 617,
+      "sha256": "7c2434462bba68bdab8318cf48556f920a4c98aa116e5c29537985ec320cb587"
+    },
+    {
+      "path": "BioCLIPBirds.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "asset": "BioCLIPBirds.mlpackage--Data--com.apple.CoreML--model.mlmodel",
+      "bytes": 317468,
+      "sha256": "abbcaccb9e7e8263cc4fc6772eff0e94117eecad19555a5d304931b840bf4074"
+    },
+    {
+      "path": "BioCLIPBirds.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "asset": "BioCLIPBirds.mlpackage--Data--com.apple.CoreML--weights--weight.bin",
+      "bytes": 1286298434,
+      "sha256": "c4d8ee5d57fd5b9147f6f93397f81d2d1855fd8a2512e488f66ad12de5da5dc8"
+    },
+    {
+      "path": "BirdDetector960.mlpackage/Manifest.json",
+      "asset": "BirdDetector960.mlpackage--Manifest.json",
+      "bytes": 617,
+      "sha256": "7f0a65a522391ffdd78ed36f742471af1a00aa3d1be1643859dbb50c81541d6e"
+    },
+    {
+      "path": "BirdDetector960.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "asset": "BirdDetector960.mlpackage--Data--com.apple.CoreML--model.mlmodel",
+      "bytes": 192772,
+      "sha256": "0ce41841984548dc4207044c9b6de383ab06c9f09ffdcada128aa4c18e452c83"
+    },
+    {
+      "path": "BirdDetector960.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "asset": "BirdDetector960.mlpackage--Data--com.apple.CoreML--weights--weight.bin",
+      "bytes": 19118888,
+      "sha256": "8fff99b5f448146674a691ef219741b347a88cfffe3276480d7949ed1d91746b"
+    },
+    {
+      "path": "bird_labels.json",
+      "asset": "bird_labels.json",
+      "bytes": 1477413,
+      "sha256": "843211f7fa88d2ece5c76792c735eceff807061f386a0616111f5209387c2d62"
+    }
+  ]
+}

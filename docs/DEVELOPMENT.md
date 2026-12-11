@@ -2,7 +2,7 @@
 
 本文描述源码结构、构建条件、模型资产、测试和运行约束。面向使用者的功能介绍见 [README](../README.md)。所有命令均从仓库根目录执行；设备编号、签名团队、照片目录及网络地址由开发者在本机指定。
 
-This guide covers the source tree, builds, model assets, tests and runtime constraints. Run commands from the repository root and supply your own signing team, device identifiers, photo paths and network addresses. Model weights and private test data are not included in Git.
+This guide covers the source tree, builds, model assets, tests and runtime constraints. Run commands from the repository root and supply your own signing team, device identifiers, photo paths and network addresses. Model weights are distributed through the pinned GitHub Release; private test data is not published.
 
 ## 源码结构 / Source tree
 
@@ -41,7 +41,7 @@ xcodebuild -project InsBirding.xcodeproj -scheme InsBirding \
   -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
 
-A clean checkout can build the source and run the core tests. Recognition requires the separately prepared assets below; the app reports missing models explicitly and does not fall back to a Mac or cloud service. Python and ExifTool are development tools, not runtime dependencies of the iOS app.
+A clean checkout can build the source and run the core tests. On first launch, the app offers to download, verify and install the pinned model release. Alternatively, prepare an offline build using the script below. Recognition remains local; there is no Mac or cloud inference fallback. Python and ExifTool are development tools, not runtime dependencies of the iOS app.
 
 ## 模型与资产 / Models and assets
 
@@ -61,17 +61,35 @@ JPEG / PNG → 朝向校正 → YOLO 找鸟 → 每只鸟独立裁剪 → BioCLI
 | 检测计算 | Core ML 自动选择计算设备 |
 | 裁剪 | 等比补边后还原坐标，每框增加 15% 边缘，并分别分类 |
 
-App 从自己的 Documents 目录读取以下资产：
+### 普通开发者：下载现成模型
 
-```text
-LocalBirding/
-  Models/
-    BioCLIPBirds.mlmodelc/
-    BirdDetector960.mlmodelc/
-    bird_labels.json
+不需要 Python 机器学习环境或重新转换模型。首次启动 App，点击“下载并安装模型”，即可从 [models-v1 Release](https://github.com/billtt/insbirding/releases/tag/models-v1) 获取约 1.31 GB 的模型文件。App 显示下载、校验和安装进度，支持暂停与重试。
+
+如果希望在开发电脑上预先下载，使用 Python 3.11+ 标准库脚本：
+
+```sh
+# 下载到本地工作目录，校验大小及 SHA-256；重复运行会复用有效文件。
+python3 tools/prepare_models.py
+# 或者直接下载到 App 的离线资源目录，随后正常构建。
+python3 tools/prepare_models.py --bundle
+# 无网络检查已有文件。
+python3 tools/prepare_models.py --bundle --verify-only
 ```
 
-模型及标签约需 1.3 GB 存储空间，不随 Git 仓库分发。首次加载或系统编译可能花费数十秒，期间收到的照片会保存并排队。模型准备失败必须明确显示错误。
+`--bundle` 将文件放入被 Git 忽略的 `App/Resources/OfflineModels/models-v1/`。Xcode 使用目录引用原样打包，不提前编译模型。首次启动点击“安装本地模型”，App 在当前设备上编译，无需再次联网。默认构建不携带大模型，首次使用时在线下载。可用 `--output` 选择其他下载目录。
+
+### 下载与安装约定
+
+- 下载地址、版本、文件大小及 SHA-256 固定在随 App 打包的 `App/Resources/model-manifest.json`，不从远程“latest”清单接受未知模型。
+- 传输使用 HTTPS / GitHub Releases，下载写入磁盘，逐块计算哈希，避免将约 1.3 GB 的权重一次读入内存。
+- App 保留已校验完成的文件；系统提供恢复数据时续传当前文件，恢复信息失效则重新请求该文件。脚本也支持 HTTP Range，服务器不支持时重新下载当前文件。
+- 下载失败、校验失败、编译失败或取消，均不激活不完整模型；模型文件不会写进 `Photos` 或覆盖 `records.json`。
+- `.mlpackage` 源文件校验后在设备上编译，检查输入输出和 10,785 条标签，再原子更新安装指针。旧有效安装保留用于恢复。
+- 新安装保存在 App 的 `Library/Application Support/InsBirdingModels/`，不进入 iCloud 备份；成功后清理本次下载缓存。安装时需约 4.5 GB 可用空间。
+- 旧版 `Documents/LocalBirding/Models` 中已安装的模型继续兼容，不会自动重新下载。首次缺少模型时，收到的照片排队等待安装，不把“尚未安装”写成每张照片的识别失败。
+- 安装期间保持 App 在前台，App 会阻止自动锁屏；切换后台不保证继续下载或编译。退出后重新打开可重试，已完成的文件保留。
+
+新版本发布流程：更新模型源与版本号 → `tools/package_model_release.py` → 核对来源与许可 → 真实安装／推理验证 → 发布固定版本的 Release 及对应源码。已发布版本不可覆盖文件；更换模型必须使用新版本和新哈希。
 
 ### 转换工具的前置条件
 
@@ -87,7 +105,7 @@ work/ebird-zh.json
 outputs/name_crosswalk.json
 ```
 
-向量、鸟类名称、标签顺序必须严格一致；不能将来自其他模型或不同词表的向量直接混用。鸟类向量为按分类顺序排列的 `D × N` 数组；标签列表顺序必须对应输出 logits。以上研究资产及自动生成它们的完整流程尚未随仓库发布，需要开发者自行准备和核对。英文、中文名称及 eBird 对照表也应记录各自的数据版本。
+向量、鸟类名称、标签顺序必须严格一致；不能将来自其他模型或不同词表的向量直接混用。鸟类向量为按分类顺序排列的 `D × N` 数组；标签列表顺序必须对应输出 logits。重新转换仍需自行准备和核对这些研究资产；使用已发布模型无需生成这些输入。英文、中文名称及 eBird 对照表也应记录各自的数据版本。
 
 转换环境使用独立 Python 环境，需要 `torch`、`torchvision`、`open_clip_torch`、`safetensors`、`numpy`、`Pillow`、`coremltools`；检测导出另需 `ultralytics`。现有脚本尚未提供统一锁定的 Python 依赖文件；不要把 `server/requirements.txt` 中的历史版本备注当成一键安装清单。
 
@@ -110,7 +128,7 @@ work/coreml-venv/bin/python tools/refine_local_detector.py \
 
 可重复提供 `--photo` 显式指定获准使用的对比图片；未提供时只导出模型，不扫描照片目录。导出后使用 `coremlcompiler` 编译，并将对应模型命名为 `BirdDetector960.mlmodelc`。`tools/prepare_local_detector.py` 为较早的 640 输入对比实验，不能替代当前 960 输入的 App 模型。
 
-将上述三个资产安装到 App 的 `Documents/LocalBirding/Models`。更新 App 或模型前，取得设备数据备份授权并完整备份照片和记录；复制资产时不要使用会清空容器的选项。不要将真实用户容器用作可清空的测试目录。
+常规使用应通过上述自动安装流程；手动转换只用于模型开发。更新设备上的 App 前，应按授权备份真实照片和记录。不要清空容器或把真实记录用作可删除的测试目录。
 
 ## 测试 / Testing
 
@@ -119,7 +137,10 @@ work/coreml-venv/bin/python tools/refine_local_detector.py \
 ```sh
 python3 tools/generate_test_fixtures.py
 swift test
+python3 tools/test_prepare_models.py
 ```
+
+模型测试覆盖清单路径和下载源校验、哈希、截断／损坏、续传、取消及安装失败时保留旧模型和用户数据。
 
 EXIF 夹具完全由代码合成，包含虚构时间、相机标识与连拍计数，以及明确的测试坐标。保留三批 13 / 10 / 11 张的计数、亚秒、重复传输文件后缀、截断输入和大小端 GPS 解析覆盖，不包含照片像素、个人拍摄地点或真实设备序列号。
 
@@ -201,4 +222,4 @@ FTP 开启期间禁用自动锁屏。手动锁屏或切到后台仍可能被系�
 - [Ultralytics YOLO26](https://docs.ultralytics.com/models/yolo26/) 与 [许可说明](https://www.ultralytics.com/license)：检测器及导出工具来源。
 - [Apple SF Symbols](https://developer.apple.com/sf-symbols/)：当前图标使用系统 `bird` 符号，生成工具为 `tools/render_app_icon.swift`。
 
-模型、分类名称数据和图标来源各自的条款独立适用；本仓库不包含模型权重、个人数据或签名凭据。
+项目源码采用 [AGPL-3.0](../LICENSE)。模型的来源、转换与许可见 [MODEL_SOURCES.md](MODEL_SOURCES.md)；图标等第三方资产保留各自条款。模型权重通过 Release 分发，Git 不包含个人数据或签名凭据。

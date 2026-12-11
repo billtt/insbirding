@@ -7,6 +7,7 @@ import ImageIO
 
 @main struct InsBirdingApp: App {
     @StateObject private var store=BirdStore()
+    @StateObject private var modelSetup=ModelSetupController()
     private var previewSize: CGSize? {
         #if DEBUG
         // Exercise phone-sized content on the paired iPad without changing saved records.
@@ -16,12 +17,13 @@ import ImageIO
     }
     var body: some Scene {
         WindowGroup {
-            MainView().frame(width:previewSize?.width,height:previewSize?.height).environmentObject(store).tint(.teal)
+            MainView().frame(width:previewSize?.width,height:previewSize?.height).environmentObject(store).environmentObject(modelSetup).tint(.teal)
         }
     }
 }
 struct MainView: View {
     @EnvironmentObject var store: BirdStore
+    @EnvironmentObject var modelSetup: ModelSetupController
     @Environment(\.scenePhase) private var scenePhase
     @State private var settings=false
     @State private var photoPicker=false
@@ -96,7 +98,7 @@ struct MainView: View {
                 return
             }
             #endif
-            await store.prepareLocalModels()
+            await modelSetup.prepare(store:store)
         }
         .task(id:scenePhase) {
             guard scenePhase == .active else { return }
@@ -109,7 +111,10 @@ struct MainView: View {
             if phase == .active { store.userInteraction(touching:false);store.retryPending() }
         }
         .onChange(of:store.currentPhoto?.id) { _,_ in store.selectedBirdID=nil }
-        .sheet(isPresented:$settings) { SettingsView().environmentObject(store) }
+        .onChange(of:modelSetup.busy) { _, busy in UIApplication.shared.isIdleTimerDisabled=busy || store.receiving || store.localBenchmarkRunning }
+        .onChange(of:store.receiving) { _, receiving in UIApplication.shared.isIdleTimerDisabled=receiving || modelSetup.busy || store.localBenchmarkRunning }
+        .sheet(isPresented:$modelSetup.showSetup) { ModelSetupView().environmentObject(store).environmentObject(modelSetup) }
+        .sheet(isPresented:$settings) { SettingsView().environmentObject(store).environmentObject(modelSetup) }
         .sheet(item:$share) { ShareView(items:$0.urls) }
         .fullScreenCover(item:$zoom) { BirdFullScreenView(url:$0.url,box:$0.box) }
         .sheet(isPresented:$photoPicker) {
@@ -408,14 +413,18 @@ struct CandidateCard: View {
 
 struct SettingsView: View {
     @EnvironmentObject var store: BirdStore
+    @EnvironmentObject var modelSetup: ModelSetupController
     @Environment(\.dismiss) var dismiss
     var body: some View {
         NavigationStack {
             Form {
                 Section("本地识别") {
                     Text(store.localModelStatus)
-                    Text("找鸟框、裁剪与鸟种分类都在本机完成，无需 Mac 或互联网。使用已验证的本地加速方式。")
+                    Text("模型安装后，找鸟框、裁剪与鸟种分类都在本机完成，无需 Mac 或互联网。")
                         .font(.caption).foregroundStyle(.secondary)
+                    if !store.localModelsReady {
+                        Button("下载与安装模型") { dismiss();Task { try? await Task.sleep(for:.milliseconds(350));modelSetup.showSetup=true } }
+                    }
                     Button("重试待识别照片") { Task { await store.prepareLocalModels() } }
                     Text("无操作 10 秒后，新批次会自动显示；操作过程中保持当前批次。")
                         .font(.caption).foregroundStyle(.secondary)

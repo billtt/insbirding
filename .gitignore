@@ -46,3 +46,6 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Optional model sources bundled by the developer preparation script
+App/Resources/OfflineModels/*/
