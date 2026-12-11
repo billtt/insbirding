@@ -13,15 +13,16 @@ PAYLOAD = b'synthetic model data' * 100
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        start = int(self.headers.get('Range', 'bytes=0-')[6:-1])
+        span = self.headers.get('Range', 'bytes=0-')[6:].split('-')
+        start = int(span[0]); end = int(span[1]) if span[1] else len(PAYLOAD)-1
         partial = 'Range' in self.headers and self.path != '/ignore-range'
         if not partial:
-            start = 0
+            start = 0; end = len(PAYLOAD)-1
         self.send_response(206 if partial else 200)
         if partial:
-            self.send_header('Content-Range', f'bytes {start}-{len(PAYLOAD)-1}/{len(PAYLOAD)}')
+            self.send_header('Content-Range', f'bytes {start}-{end}/{len(PAYLOAD)}')
         self.end_headers()
-        self.wfile.write(PAYLOAD[start:] if self.path != '/corrupt' else bytes(len(PAYLOAD)))
+        self.wfile.write(PAYLOAD[start:end+1] if self.path != '/corrupt' else bytes(end-start+1))
     def log_message(self, *_):
         pass
 
@@ -54,6 +55,38 @@ class DownloadTests(unittest.TestCase):
             target = Path(directory)/'file';target.write_bytes(PAYLOAD)
             item=dict(path='test',bytes=len(PAYLOAD),sha256=hashlib.sha256(PAYLOAD).hexdigest())
             module.download('http://invalid.invalid/',target,item)
+    def test_parallel_segments_and_completed_chunk_reuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target=Path(directory)/'file'
+            item=dict(path='test',bytes=len(PAYLOAD),sha256=hashlib.sha256(PAYLOAD).hexdigest())
+            chunks=target.with_name(target.name+'.chunks-'+item['sha256'][:16]);chunks.mkdir()
+            (chunks/'0').write_bytes(PAYLOAD[:128])
+            module.download_parallel(f'http://127.0.0.1:{self.server.server_port}/ranges',target,item,chunk_size=128,workers=4)
+            self.assertEqual(target.read_bytes(),PAYLOAD)
+            self.assertFalse(chunks.exists())
+    def test_parallel_bad_payload_never_replaces_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target=Path(directory)/'file';target.write_bytes(b'keep')
+            item=dict(path='test',bytes=len(PAYLOAD),sha256=hashlib.sha256(PAYLOAD).hexdigest())
+            with self.assertRaises(ValueError):
+                module.download_parallel(f'http://127.0.0.1:{self.server.server_port}/corrupt',target,item,chunk_size=128,workers=4)
+            self.assertEqual(target.read_bytes(),b'keep')
+    def test_parallel_rejects_unhonored_ranges(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)/'file'
+            target.write_bytes(b'keep')
+            item = dict(path='test', bytes=len(PAYLOAD), sha256=hashlib.sha256(PAYLOAD).hexdigest())
+            with self.assertRaisesRegex(ValueError, 'Range request'):
+                module.download_parallel(f'http://127.0.0.1:{self.server.server_port}/ignore-range', target, item, chunk_size=128, workers=2)
+            self.assertEqual(target.read_bytes(), b'keep')
+    def test_parallel_rejects_symlink_chunk_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)/'file'
+            item = dict(path='test', bytes=len(PAYLOAD), sha256=hashlib.sha256(PAYLOAD).hexdigest())
+            chunks = target.with_name(target.name+'.chunks-'+item['sha256'][:16])
+            chunks.symlink_to(Path(directory), target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'Unsafe chunk directory'):
+                module.download_parallel('http://invalid.invalid/', target, item)
     def test_pinned_manifest_is_valid(self):
         manifest=module.load_manifest(Path(__file__).resolve().parents[1]/'App/Resources/model-manifest.json')
         self.assertEqual(len(manifest['files']),7)

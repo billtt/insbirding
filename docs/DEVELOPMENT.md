@@ -82,7 +82,7 @@ python3 tools/prepare_models.py --bundle --verify-only
 
 - 下载地址、版本、文件大小及 SHA-256 固定在随 App 打包的 `App/Resources/model-manifest.json`，不从远程“latest”清单接受未知模型。
 - 传输使用 HTTPS / GitHub Releases，下载写入磁盘，逐块计算哈希，避免将约 1.3 GB 的权重一次读入内存。
-- App 保留已校验完成的文件；系统提供恢复数据时续传当前文件，恢复信息失效则重新请求该文件。脚本也支持 HTTP Range，服务器不支持时重新下载当前文件。
+- App 和准备脚本对大权重使用最多 8 路 HTTP Range 分段下载，已完成的分段保留供重试，合并后再校验完整文件的 SHA-256。小文件使用单连接；App 在系统提供恢复数据时续传，恢复信息失效则重新请求。GitHub 必须正确响应分段范围，否则停止并提示重试。
 - 下载失败、校验失败、编译失败或取消，均不激活不完整模型；模型文件不会写进 `Photos` 或覆盖 `records.json`。
 - `.mlpackage` 源文件校验后在设备上编译，检查输入输出和 10,785 条标签，再原子更新安装指针。旧有效安装保留用于恢复。
 - 新安装保存在 App 的 `Library/Application Support/InsBirdingModels/`，不进入 iCloud 备份；成功后清理本次下载缓存。安装时需约 4.5 GB 可用空间。
@@ -169,6 +169,19 @@ python3 tools/test_ftp.py work/ftp-test/inbox
 
 测试覆盖实际 PASV 地址、EPSV、账号校验、接收文件类型、路径处理与中断清理。`tools/replay_local_ftp.py --help` 可查看如何将显式指定目录中的 JPEG 重放到开发设备；该操作会向目标 App 导入照片。
 
+### 文档截图 / Documentation screenshots
+
+README 展示真实 App 界面，但图片、日期、记录和候选分数均为合成演示数据，不是 BioCLIP 识别结果，也不包含个人照片或地点。重新生成演示资料：
+
+```sh
+mkdir -p work/screenshots
+xcrun swiftc -parse-as-library Core/*.swift tools/make_screenshot_fixture.swift \
+  -o work/screenshots/make-fixture
+work/screenshots/make-fixture work/screenshots/fixture
+```
+
+只在专用空白模拟器中将这些资料复制到 App Documents，然后运行 `ModelSetupUITests/testDocumentationPortrait` 或 `testDocumentationLandscape`。不要覆盖真机或已有观鸟记录。`testFirstLaunchSetupAndDismissal` 检查空白安装提示；`testPublishedModelDownloadPauseResumeAndInstall` 会真实下载约 1.31 GB，须单独在空白模拟器上运行，需联网并预留安装时间；`testBundledModelInstallation` 用于验证 `--bundle` 构建的本地安装。
+
 ### App 与界面
 
 ```sh
@@ -204,6 +217,8 @@ App 在所有可用接口监听；地址列表枚举 Wi-Fi 和热点桥接接口
 FTP 开启期间禁用自动锁屏。手动锁屏或切到后台仍可能被系统挂起；回前台后继续处理已保存的队列。普通 Live Activity 不授予持续执行权限。iOS / iPadOS 26 起的 `BGContinuedProcessingTask` 可用于继续已启动、有完成条件并报告真实进度的任务，但不能保证无限期等待新照片，当前 App 尚未接入。见 [Apple 后台任务文档](https://developer.apple.com/documentation/BackgroundTasks/performing-long-running-tasks-on-ios-and-ipados)及 [后台执行限制](https://developer.apple.com/forums/thread/685525)。
 
 ## 验证范围 / Validation scope
+
+模型发布流程已验证公开 Release 的完整下载与 SHA-256、App 暂停／继续、在线安装、随包离线安装及重启加载。安装界面使用专用 iPhone / iPad 模拟器验证，发布文件在 Mac 上完成真实 Core ML 编译与 BioCLIP 推理接口检查；这不等于新一轮真机准确率或性能测试。下表为已有模型的历史真机测试。
 
 历史真机测试使用 56 张已标注裁剪图，隔离检测器影响；FP16 分类在以下设备均为 Top-1 53/56、Top-3 55/56，首选鸟种一致：
 

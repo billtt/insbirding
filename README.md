@@ -6,6 +6,19 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 
 [中文](#中文) · [English](#english)
 
+## 界面预览 / Screenshots
+
+<p>
+  <img src="docs/images/iphone-review.png" width="300" alt="iPhone portrait: burst list, full photo, bird crop and species candidates" />
+  <img src="docs/images/model-setup.png" width="300" alt="First-launch model download and installation" />
+</p>
+
+<img src="docs/images/ipad-review.png" width="900" alt="iPad landscape: burst sidebar, full photo and enlarged bird side by side" />
+
+*真实 App 截图；鸟图、记录和候选分数为合成演示数据，仅展示界面，不代表 BioCLIP 识别结果。*
+
+*Actual app screenshots with synthetic illustrations, records and candidate scores for UI demonstration; these are not BioCLIP inference results.*
+
 ## 中文
 
 **拍摄后自动传图，随即在本机识鸟。** InsBirding 让你在拍鸟现场边拍边看识别结果：相机开启自动 FTP 传输后，照片会在拍摄后自动送到 iPhone 或 iPad，App 接收后便自动找鸟、裁剪，并使用 BioCLIP 在本机识别。整个过程无需逐张导入或手动启动识别，让识鸟自然融入拍摄过程。

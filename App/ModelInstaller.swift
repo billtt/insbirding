@@ -80,15 +80,19 @@ actor ModelInstaller {
                         progress(.init(phase: .downloading, completed: base + min(bytes, file.bytes), total: manifest.totalBytes, detail: "正在下载模型"))
                     }
                     progress(.init(phase: .downloading, completed: base, total: manifest.totalBytes, detail: "正在连接 GitHub"))
-                    do {
-                        _ = try await ModelFileDownload(destination: partial, progress: callback).download(manifest.url(for: file))
-                    } catch {
-                        try Task.checkCancellation()
-                        // GitHub redirect URLs in resume data can expire. Retry once with a fresh URL.
-                        let resume = partial.appendingPathExtension("resume")
-                        guard fm.fileExists(atPath: resume.path) else { throw error }
-                        try? fm.removeItem(at: resume)
-                        _ = try await ModelFileDownload(destination: partial, progress: callback).download(manifest.url(for: file))
+                    if file.bytes > 32 * 1024 * 1024 {
+                        try await ParallelModelDownload.download(manifest.url(for: file), bytes: file.bytes, destination: partial, progress: callback)
+                    } else {
+                        do {
+                            _ = try await ModelFileDownload(destination: partial, progress: callback).download(manifest.url(for: file))
+                        } catch {
+                            try Task.checkCancellation()
+                            // GitHub redirect URLs in resume data can expire. Retry once with a fresh URL.
+                            let resume = partial.appendingPathExtension("resume")
+                            guard fm.fileExists(atPath: resume.path) else { throw error }
+                            try? fm.removeItem(at: resume)
+                            _ = try await ModelFileDownload(destination: partial, progress: callback).download(manifest.url(for: file))
+                        }
                     }
                     progress(.init(phase: .verifying, completed: base + file.bytes, total: manifest.totalBytes, detail: "正在校验下载文件"))
                     do { try ModelAssetIntegrity.verify(partial, file: file) }

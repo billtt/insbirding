@@ -28,13 +28,36 @@ final class ModelSetupUITests: XCTestCase {
         XCTAssertTrue(app.buttons["addPhoto"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.buttons["startModelDownload"].exists)
     }
+    /// Run on a fresh simulator with models prepared by tools/prepare_models.py --bundle.
+    func testBundledModelInstallation() {
+        continueAfterFailure = false
+        let app = XCUIApplication(); app.launch()
+        let start = app.buttons["startModelDownload"]
+        XCTAssertTrue(start.waitForExistence(timeout: 20))
+        XCTAssertEqual(start.label, "安装本地模型"); start.tap()
+        let finish = app.buttons["finishModelSetup"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 300)); finish.tap()
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.buttons["addPhoto"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["startModelDownload"].exists)
+    }
+    private func waitForDisplay(landscape: Bool) {
+        let ready = NSPredicate { _, _ in
+            let size = XCUIScreen.main.screenshot().image.size
+            return landscape ? size.width > size.height : size.height > size.width
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ready, object: nil)], timeout: 10), .completed)
+        // Wait for the final orientation animation and sheet dismissal to settle.
+        Thread.sleep(forTimeInterval: 1)
+    }
     func testDocumentationPortrait() {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication(); app.launch()
         if app.buttons["startModelDownload"].waitForExistence(timeout: 3) { app.buttons["关闭"].tap() }
         XCTAssertTrue(app.buttons["enlargedBird"].waitForExistence(timeout: 20))
-        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "documentation-portrait"; shot.lifetime = .keepAlways; add(shot)
+        waitForDisplay(landscape: false)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "documentation-portrait"; shot.lifetime = .keepAlways; add(shot)
     }
     func testDocumentationLandscape() {
         continueAfterFailure = false
@@ -42,6 +65,7 @@ final class ModelSetupUITests: XCTestCase {
         let app = XCUIApplication(); app.launch()
         if app.buttons["startModelDownload"].waitForExistence(timeout: 3) { app.buttons["关闭"].tap() }
         XCTAssertTrue(app.buttons["enlargedBird"].waitForExistence(timeout: 20))
-        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "documentation-landscape"; shot.lifetime = .keepAlways; add(shot)
+        waitForDisplay(landscape: true)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "documentation-landscape"; shot.lifetime = .keepAlways; add(shot)
     }
 }
