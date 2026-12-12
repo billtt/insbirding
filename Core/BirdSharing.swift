@@ -81,9 +81,10 @@ public struct BirdShareConfiguration: Codable, Sendable {
         public let latitude: Double?
         public let longitude: Double?
     }
-    public init(date: String?, title: String, batches: [BirdBatch]) {
-        schemaVersion = 1; self.date = date; self.title = BirdSharing.normalizedTitle(title); self.batches = batches
-        selections = BirdSharing.items(batches, mergeSpecies: false).map { item in
+    public init(date: String?, title: String, batches: [BirdBatch], summaryItems: [BirdShareItem]? = nil) {
+        schemaVersion = summaryItems == nil ? 1 : 2
+        self.date = date; self.title = BirdSharing.normalizedTitle(title); self.batches = batches
+        selections = (summaryItems ?? BirdSharing.items(batches, mergeSpecies: false)).map { item in
             let photo = item.photo
             return Selection(batchID: item.batchID, species: item.species, representativePhotoID: photo.id,
                              filename: photo.filename, rawStemHint: photo.rawStemHint, birdID: item.birdID, box: item.box,

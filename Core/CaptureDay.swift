@@ -20,5 +20,8 @@ public enum CaptureDay {
     }
 }
 public extension BirdBatch {
-    var dateKey:String? { ordered.compactMap { CaptureDay.key(from:$0.result?.capturedAt ?? $0.captureMetadata?.capturedAt) }.first }
+    var dateKey: String? { ordered.lazy.compactMap(\.captureDay).first }
+}
+public extension BirdPhoto {
+    var captureDay: String? { CaptureDay.key(from: result?.capturedAt ?? captureMetadata?.capturedAt) }
 }

@@ -127,21 +127,72 @@ actor BirdCropExport {
             return output as Data
         }
     }
-    func save(url:URL,box:BirdBox,filename:String) async throws {
+    func save(url:URL,box:BirdBox?,filename:String) async throws {
         let status=await PHPhotoLibrary.requestAuthorization(for:.addOnly)
         guard status == .authorized || status == .limited else { throw PhotoLibraryAccess.failure("未获准保存到相册，请在系统设置中允许 InsBirding 添加照片。") }
-        let data=try jpeg(url:url,box:box)
+        let data = try box.map { try jpeg(url:url,box:$0) }
         try await PHPhotoLibrary.shared().performChanges {
             let request=PHAssetCreationRequest.forAsset()
-            let options=PHAssetResourceCreationOptions();options.originalFilename=filename
-            request.addResource(with:.photo,data:data,options:options)
+            let options=PHAssetResourceCreationOptions()
+            options.originalFilename=(filename as NSString).lastPathComponent
+            if let data {
+                request.addResource(with:.photo,data:data,options:options)
+            } else {
+                // Photos copies the source file, including its original resolution and metadata.
+                request.addResource(with:.photo,fileURL:url,options:options)
+            }
         }
     }
 }
 
+@MainActor final class PhotoSaveFeedback: ObservableObject {
+    @Published private(set) var event: UUID?
+
+    func saved() {
+        event = UUID()
+        UIAccessibility.post(notification: .announcement, argument: "已保存到相册")
+    }
+
+    func hide() async {
+        do { try await Task.sleep(for: .seconds(1.8)) } catch { return }
+        event = nil
+    }
+}
+
+/// Present once per screen, outside clipped thumbnails and scrolling grids.
+private struct PhotoSaveOverlay: ViewModifier {
+    @StateObject private var feedback = PhotoSaveFeedback()
+
+    func body(content: Content) -> some View {
+        content.environmentObject(feedback)
+            .overlay(alignment: .top) {
+                if feedback.event != nil {
+                    Label("已保存到相册", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 18).padding(.vertical, 12)
+                        .background(.black.opacity(0.84), in: Capsule())
+                        .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+                        .padding(.top, 12).allowsHitTesting(false)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("photoSavedToast")
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .task(id: feedback.event) { await feedback.hide() }
+                }
+            }
+            .animation(.easeOut(duration: 0.18), value: feedback.event != nil)
+    }
+}
+
+extension View {
+    func photoSaveFeedback() -> some View { modifier(PhotoSaveOverlay()) }
+}
+
 struct SaveBirdPhotoButton:View {
+    @EnvironmentObject private var feedback: PhotoSaveFeedback
     let url:URL
-    let box:BirdBox
+    let box:BirdBox?
+    var filename: String?
+    var overlayStyle = true
     var accessibilityID="saveBirdToPhotos"
     @State private var saving=false
     @State private var notice:String?
@@ -150,17 +201,21 @@ struct SaveBirdPhotoButton:View {
             guard !saving else { return }
             // Capture the exact visible photo and bird before permission / encoding waits.
             let source=url,target=box
+            let name = target == nil ? (filename ?? source.lastPathComponent) : "InsBirding-"+UUID().uuidString.prefix(8)+".jpg"
             saving=true
             Task {
-                do { try await BirdCropExport.shared.save(url:source,box:target,filename:"InsBirding-"+UUID().uuidString.prefix(8)+".jpg");notice="鸟图已保存到系统相册。" }
+                do {
+                    try await BirdCropExport.shared.save(url:source,box:target,filename:name)
+                    feedback.saved()
+                }
                 catch { notice=error.localizedDescription }
                 saving=false
             }
         } label: {
-            Group { if saving { ProgressView().tint(.white) } else { Image(systemName:"square.and.arrow.down").font(.body.weight(.semibold)) } }
-                .frame(width:44,height:44).background(.black.opacity(0.55),in:Circle())
-        }.buttonStyle(.plain).foregroundStyle(.white).disabled(saving)
-            .accessibilityLabel("保存鸟图到相册").accessibilityIdentifier(accessibilityID)
-            .alert("保存鸟图",isPresented:Binding(get:{notice != nil},set:{if !$0 { notice=nil }})) { Button("好") { notice=nil } } message: { Text(notice ?? "") }
+            Group { if saving { ProgressView().tint(overlayStyle ? .white : .teal) } else { Image(systemName:"square.and.arrow.down").font(.body.weight(.semibold)) } }
+                .frame(width:44,height:44).background(overlayStyle ? Color.black.opacity(0.55) : Color.teal.opacity(0.11),in:Circle())
+        }.buttonStyle(.plain).foregroundStyle(overlayStyle ? Color.white : .teal).disabled(saving)
+            .accessibilityLabel(box == nil ? "保存全图到相册" : "保存鸟图到相册").accessibilityIdentifier(accessibilityID)
+            .alert("保存失败",isPresented:Binding(get:{notice != nil},set:{if !$0 { notice=nil }})) { Button("好") { notice=nil } } message: { Text(notice ?? "") }
     }
 }

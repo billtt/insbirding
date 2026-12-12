@@ -15,11 +15,11 @@ actor BirdShareRenderer {
         let scale: CGFloat
         let headerHeight: CGFloat
         init(count: Int, title: String?, layout: Layout) throws {
-            guard count > 0 else { throw PhotoLibraryAccess.failure("请先选择需要分享的批次。") }
+            guard count > 0 else { throw PhotoLibraryAccess.failure("请先选择需要导出的鸟种。") }
             headerHeight = title == nil ? 140 : 240
             height = headerHeight + CGFloat(layout == .list ? count : (count + 1) / 2) * (layout == .list ? 236 : 644) + 80
             scale = min(1, 24000 / height, sqrt(32_000_000 / (1080 * height)))
-            guard scale >= 0.5 else { throw PhotoLibraryAccess.failure("长图内容太多，请减少所选批次后分次分享。") }
+            guard scale >= 0.5 else { throw PhotoLibraryAccess.failure("长图内容太多，请减少所选鸟种后分次导出。") }
         }
     }
     func render(items: [BirdShareItem], folder: URL, title: String, date: String?, layout: Layout, destination: URL) throws -> URL {

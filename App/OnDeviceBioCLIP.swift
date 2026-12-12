@@ -1,5 +1,6 @@
 import Foundation
 import CoreML
+import ImageIO
 import Darwin
 import CryptoKit
 import InsBirdingCore
@@ -82,6 +83,20 @@ actor OnDeviceBioCLIP {
     private var model: MLModel?
     private var modelCompute: String?
     private var labels: [LocalBirdLabel]=[]
+    func names(matching name: String, exact: Bool = false) -> [Candidate] {
+        let matches = labels.lazy.filter { label in
+            [label.chineseName, label.englishName, label.scientificName].contains {
+                exact ? $0.caseInsensitiveCompare(name) == .orderedSame : $0.localizedCaseInsensitiveContains(name)
+            }
+        }
+        return matches.prefix(12).map { label in
+            var result = Candidate(label.scientificName, score: 0)
+            result.chineseName = label.chineseName
+            result.englishName = label.englishName
+            result.ebirdCode = label.ebirdCode
+            return result
+        }
+    }
     private func load(compute: String) throws {
         if model != nil && modelCompute == compute { return }
         model=nil
@@ -117,12 +132,24 @@ actor OnDeviceBioCLIP {
             let hash=SHA256.hash(data:data).map { String(format:"%02x",$0) }.joined()
             let image=try LocalPhotoProcessing.decode(data)
             let detections=try LocalPhotoProcessing.detect(image:image,model:detector!)
+            let original = CGImageSourceCreateWithData(data as CFData, nil).flatMap(SummaryScoring.originalSize)
+                ?? CGSize(width: image.width, height: image.height)
             var birds:[RecognizedBird]=[]
             for (index,detection) in detections.enumerated() {
-                let candidates=try autoreleasepool { try classify(tensor:LocalPhotoProcessing.tensor(image:image,box:detection.box)) }
-                birds.append(RecognizedBird(id:"bird-\(index+1)",box:detection.box,candidates:candidates,detectionScore:detection.score))
+                let quality = SummaryScoring.measure(box: detection.box, original: original, preview: image)
+                let candidates: [Candidate]
+                if let quality, min(quality.width, quality.height) < BirdEvidence.classificationMinimum {
+                    candidates = []
+                } else {
+                    candidates = try autoreleasepool { try classify(tensor: LocalPhotoProcessing.tensor(image: image, box: detection.box)) }
+                }
+                var bird = RecognizedBird(id: "bird-\(index+1)", box: detection.box, candidates: candidates, detectionScore: detection.score)
+                bird.quality = quality
+                birds.append(bird)
             }
-            let dedup=BirdDeduplication.suppressNested(birds)
+            // Keep tiny boxes available for manual naming, without displacing a classified target.
+            let ordered = birds.filter { !$0.candidates.isEmpty } + birds.filter { $0.candidates.isEmpty }
+            let dedup = BirdDeduplication.suppressNested(ordered)
             return Recognition(sha256:hash,metadata:metadata,birds:dedup.birds,rawDetectionCount:birds.count,aliases:dedup.aliases,
                 model:"LOCAL Core ML FP16; imageomics/bioclip-2.5-vith14@6e3d04e3; global Aves 10785; YOLO26s 960 end-to-end",seconds:ProcessInfo.processInfo.systemUptime-start)
         }

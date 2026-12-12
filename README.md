@@ -9,8 +9,9 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 ## 界面预览 / Screenshots
 
 <p>
-  <img src="docs/images/iphone-review.png" width="300" alt="iPhone portrait: burst list, full photo, bird crop and species candidates" />
-  <img src="docs/images/model-setup.png" width="300" alt="First-launch model download and installation" />
+  <img src="docs/images/iphone-review.png" width="280" alt="iPhone portrait with species name, bird crop, full photo and burst list" />
+  <img src="docs/images/iphone-summary.png" width="280" alt="Daily summary with two columns of species and selected crops" />
+  <img src="docs/images/model-setup.png" width="280" alt="First-launch model download and installation" />
 </p>
 
 <img src="docs/images/ipad-review.png" width="900" alt="iPad landscape: burst sidebar, full photo and enlarged bird side by side" />
@@ -27,12 +28,13 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 
 - **拍摄即自动传输**：相机拍完自动通过 FTP 发送照片，App 持续接收；支持同一 Wi-Fi 组网，也提供 iPhone 个人热点的地址识别和连接支持。
 - **收到即自动识别**：照片接收后自动进行本地检测和分类，随处理完成显示鸟名与放大图，方便拍摄时即时查看。覆盖全球鸟种，提供中文名、英文名、学名及候选相对分数，无需云端识别服务。
-- **按连拍批次整理**：利用支持的相机元数据区分每次快门连拍，在批次之间和批次内浏览。鸟名与代表照片可分别选择并保存。
-- **多鸟识别**：分别框选、裁剪和识别画面中的多只鸟，点击鸟框切换目标，同时查看全图与放大图。
+- **按连拍批次整理**：利用支持的相机元数据区分每次快门连拍，在批次之间和批次内浏览。可点铅笔手输鸟名或查找本机名录，鸟名与代表照片分别保存。
+- **多鸟识别**：分别框选、裁剪和识别画面中的多只鸟，点击鸟框切换目标，同时查看全图与放大图。批次按鸟种去重命名，例如“白鹭+苍鹭”。
 - **便捷查看**：适配 iPhone 竖屏和 iPad 横屏；支持日期筛选、全屏缩放、空闲时跟随新批次，以及确认后按批删除。
-- **导入与保存**：从系统相册导入或直接拍照；将当前鸟图裁剪保存到系统相册。
-- **观鸟记录**：选择当日批次，导出 JSON，保留鸟名、代表照片文件名，以及照片中已有的拍摄时间和地点，方便后续筛选 RAW 和整理观鸟清单。
-- **长图分享**：将所选批次排成列表或每行两图的长图，预览后保存到相册。同鸟种默认合并，标题可编辑或留空，日期始终保留。
+- **导入与保存**支持从系统相册导入或直接拍照。点鸟框外的全图或点放大图可全屏缩放、拖动，分别保存原图或鸟图至相册。保存成功时顶部短暂显示“已保存到相册”，无需点按。
+- **当日汇总**按拍摄日期和鸟种双列展示，结合鸟框像素、检测分数、鸟种分数、清晰度和同批多张照片的结果筛选。证据不足的候选鸟名可在“待核对”中点回原图确认或更正。点鸟种可查看按鸟框像素和估算清晰度排序的鸟图，手选默认图或恢复自动选择。手选后有更好的新图时会提示。每种鸟的默认图可单独保存。
+- **修改鸟名**时，点汇总中某个鸟种，再点鸟名右侧的铅笔。可以手输新名字，或直接选当天已有鸟种。保存后会更新这组鸟图和主界面批次名。同名鸟种自动合并，优先保留目标鸟种的手选图。
+- **导出**在汇总中勾选鸟种，使用各自的默认图制作列表或双列长图。也可导出 JSON，包含选图、代表文件名、拍摄时间、地点和相关批次的记录，便于筛选 RAW。
 
 ### 使用流程
 
@@ -55,12 +57,12 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 
 - **Automatic transfers after capture**: your camera sends photos over FTP as you shoot, and the app keeps receiving them. Supports a shared Wi-Fi network, with address discovery and connection support for iPhone Personal Hotspot.
 - **Automatic identification on arrival**: received photos enter local detection and classification automatically, with bird names and enlarged crops appearing as processing finishes. Identify birds while shooting, across a global bird vocabulary, with Chinese, English and scientific names and relative scores. No cloud inference service is required.
-- **Burst-based organization**: use supported camera metadata to separate shutter bursts. Browse between and within batches, and save species and representative-photo selections independently.
-- **Multiple birds per photo**: detect, crop and classify birds individually. Tap a bounding box to switch targets and compare the full image with an enlarged crop.
+- **Burst-based organization**: use supported camera metadata to separate shutter bursts. Browse batches and enter a species name or pick one from the local catalog. Species decisions and representative photos are saved independently.
+- **Multiple birds per photo**: detect, crop and classify birds individually. Tap a bounding box to switch targets and compare the full image with an enlarged crop. Batch titles list each accepted species once.
 - **Field-friendly review**: layouts for portrait iPhone and landscape iPad, date filtering, full-screen zoom, automatic following of new batches when idle, and batch deletion with confirmation.
-- **Import and save**: import from Photos, take a photo, or save the current bird crop to the system photo library.
-- **Birding records**: select batches from a capture date and export JSON with species, representative filenames, and capture time and location when present in the photo, for later RAW selection and checklist preparation.
-- **Shareable images**: create a list or two-column image from selected batches, preview it, then save it to Photos. Duplicate species are merged by default. Edit or omit the title while keeping the capture date.
+- **Import and save** photos from the camera or Photos. Tap outside a bird box to zoom and pan the full photo. Save either the original or a bird crop.
+- **Daily summary** groups identified crops by species in two columns. Candidates with weak support are held for review. Tap a flagged crop to check it in the original frame. Accepted crops are ranked by original pixel area and estimated sharpness. Save a crop, pin your choice or return to automatic selection. A badge flags better new shots while preserving pinned choices.
+- **Export** selected species from the summary as a list or two-column image. JSON includes the same picks and source batch records for later RAW selection.
 
 ### Workflow
 

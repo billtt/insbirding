@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E5DD72C08CE690306230C54 /* BirdNameEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C172A22B092487F000AB4C70 /* BirdNameEditor.swift */; };
+		1E67C54A70D98AED44F7B720 /* SummaryScoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */; };
 		201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */; };
 		246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */; };
 		3054E1E4E9B7D74734DCB6F4 /* ModelSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214567FAC579529D1A1704DD /* ModelSetupView.swift */; };
@@ -14,6 +16,7 @@
 		33BE63A0175766193BE9AC89 /* model-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 24402AC0B2D1F8CBCE482C9C /* model-manifest.json */; };
 		4C33FFE74F97A287708A4CBC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 30330C6379009BB74C0594A0 /* Assets.xcassets */; };
 		58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */; };
+		666E081642C85F7EE6CA81F7 /* DaySummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829ECE7F1C332A90F59792AD /* DaySummaryView.swift */; };
 		8591004879248570E048D719 /* InsBirdingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3A435DD11D6BF3520939D77C /* InsBirdingCore */; };
 		96DE7098DB1CC11C9A01C796 /* OnDeviceBioCLIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */; };
 		997CCD3CD8E3676B5AC2A2A6 /* OfflineModels in Resources */ = {isa = PBXBuildFile; fileRef = 6252DA98865F41EA4F8E0341 /* OfflineModels */; };
@@ -72,9 +75,12 @@
 		6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FTPReceiver.swift; sourceTree = "<group>"; };
 		7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryAccess.swift; sourceTree = "<group>"; };
 		8171364E2DC6B1041144C601 /* ModelSetupUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSetupUITests.swift; sourceTree = "<group>"; };
+		829ECE7F1C332A90F59792AD /* DaySummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaySummaryView.swift; sourceTree = "<group>"; };
 		881D1CEEE62AD9A85898AE77 /* InsBirdingUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsBirdingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceBioCLIP.swift; sourceTree = "<group>"; };
 		B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsBirdingUITests.swift; sourceTree = "<group>"; };
+		B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryScoring.swift; sourceTree = "<group>"; };
+		C172A22B092487F000AB4C70 /* BirdNameEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdNameEditor.swift; sourceTree = "<group>"; };
 		C56615ACF87EEE81F68B1E7F /* insbirding */ = {isa = PBXFileReference; lastKnownFileType = folder; name = insbirding; path = .; sourceTree = SOURCE_ROOT; };
 		CA46092A5348358CC66B505D /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
 		F6D223FE67406E42C40FEC06 /* ModelInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelInstaller.swift; sourceTree = "<group>"; };
@@ -127,8 +133,10 @@
 			isa = PBXGroup;
 			children = (
 				30330C6379009BB74C0594A0 /* Assets.xcassets */,
+				C172A22B092487F000AB4C70 /* BirdNameEditor.swift */,
 				0ACF4317B459E2FDF1369BBD /* BirdShareRenderer.swift */,
 				5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */,
+				829ECE7F1C332A90F59792AD /* DaySummaryView.swift */,
 				6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */,
 				22EDD6571BD905946D9A2F68 /* Info.plist */,
 				412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */,
@@ -141,6 +149,7 @@
 				7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */,
 				CA46092A5348358CC66B505D /* PhotoViews.swift */,
 				FF93CFD6E3974E586B954465 /* Store.swift */,
+				B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */,
 				A94A87438841D87831703751 /* Resources */,
 			);
 			path = App;
@@ -304,8 +313,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0E5DD72C08CE690306230C54 /* BirdNameEditor.swift in Sources */,
 				F79E17207077FE2CD5C5AC02 /* BirdShareRenderer.swift in Sources */,
 				201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */,
+				666E081642C85F7EE6CA81F7 /* DaySummaryView.swift in Sources */,
 				58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */,
 				246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */,
 				D06FEB10738D1E44D85C2814 /* InteractionMonitor.swift in Sources */,
@@ -317,6 +328,7 @@
 				D3F5CF8C0F1B1DFA9A756373 /* PhotoLibraryAccess.swift in Sources */,
 				BF05CB8535D14B5ABBA50ADF /* PhotoViews.swift in Sources */,
 				FDEBC8828B52335FFD4FF0EA /* Store.swift in Sources */,
+				1E67C54A70D98AED44F7B720 /* SummaryScoring.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

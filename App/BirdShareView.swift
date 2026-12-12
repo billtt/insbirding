@@ -1,15 +1,8 @@
 import SwiftUI
-import Photos
 import CoreLocation
 import MapKit
 import InsBirdingCore
 
-struct BirdShareSession: Identifiable {
-    let id = UUID()
-    let date: String?
-    let batches: [BirdBatch]
-    let folder: URL
-}
 private struct ShareImage: Identifiable {
     let id = UUID()
     let url: URL
@@ -19,24 +12,34 @@ private struct ShareImage: Identifiable {
 struct BirdShareView: View {
     let session: BirdShareSession
     @Environment(\.dismiss) private var dismiss
-    @State private var selected: Set<UUID>
+    private let groups: [SpeciesSummary]
+    private let choices: [String: SummaryChoice]
+    @State private var selected: Set<String>
     @State private var title = ""
     @State private var titleEdited = false
     @FocusState private var titleFocused: Bool
-    @State private var mergeSpecies = true
     @State private var busy = false
     @State private var notice: String?
     @State private var image: ShareImage?
     @State private var files: ShareItems?
     @State private var locationNote = "没有拍摄地点时可自行填写，留空则只显示日期。"
     @State private var locations: [ShareCoordinate: String] = [:]
-    init(session: BirdShareSession) {
+    init(session: BirdShareSession, groups: [SpeciesSummary], choices: [String: SummaryChoice]) {
         self.session = session
-        _selected = State(initialValue: Set(session.batches.map(\.id)))
+        self.groups = groups
+        self.choices = choices
+        _selected = State(initialValue: Set(groups.map(\.id)))
     }
-    private var batches: [BirdBatch] { BirdSharing.selectedBatches(session.batches, ids: selected, dateKey: session.date) }
-    private var items: [BirdShareItem] { BirdSharing.items(batches, mergeSpecies: mergeSpecies) }
-    private var coordinate: ShareCoordinate? { BirdSharing.coordinate(batches) }
+    private var items: [BirdShareItem] {
+        groups.filter { selected.contains($0.id) }.map { $0.selected(choices[$0.id]).item }
+    }
+    private var batches: [BirdBatch] {
+        let sources = Set(groups.filter { selected.contains($0.id) }.flatMap { $0.ranked.map(\.item.batchID) })
+        return session.batches.filter { sources.contains($0.id) }
+    }
+    private var coordinate: ShareCoordinate? {
+        BirdSharing.coordinate(items.map { BirdBatch(photos: [$0.photo]) })
+    }
     var body: some View {
         NavigationStack {
             List {
@@ -45,38 +48,38 @@ struct BirdShareView: View {
                     TextField("标题（可留空）", text: Binding(get: { title }, set: { title = String($0.prefix(100)); titleEdited = true; locationNote = "标题可修改或留空；留空时长图只显示日期。" }))
                         .focused($titleFocused).submitLabel(.done).onSubmit { titleFocused = false }
                         .accessibilityIdentifier("shareTitle")
-                } header: { Text("分享标题") } footer: { Text(locationNote) }
+                } header: { Text("导出标题") } footer: { Text(locationNote) }
                 Section {
-                    Toggle("长图合并同鸟种", isOn: $mergeSpecies).accessibilityIdentifier("mergeShareSpecies")
-                    Text("长图共 \(items.count) 项；JSON 保留所选的全部 \(batches.count) 批。")
-                        .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("shareSummary")
-                } footer: { Text("使用每批已选的鸟名与代表照片。合并时优先使用手动选定的代表照片，其次选择分数较高的批次。") }
+                    Text("已选 \(items.count) 种鸟，每种导出一张汇总默认图。")
+                        .font(.subheadline).accessibilityIdentifier("shareSummary")
+                } footer: {
+                    Text("JSON 另含所选鸟种所在批次的完整记录，包括原有拍摄地点和同批其他照片的信息。")
+                }
                 Section {
-                    ForEach(session.batches) { batch in
-                        Button { if !selected.insert(batch.id).inserted { selected.remove(batch.id) } } label: {
+                    ForEach(groups) { group in
+                        let item = group.selected(choices[group.id]).item
+                        Button { if !selected.insert(group.id).inserted { selected.remove(group.id) } } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: selected.contains(batch.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selected.contains(batch.id) ? Color.teal : Color.secondary)
-                                if let photo = batch.representative {
-                                    Thumbnail(url: session.folder.appendingPathComponent(photo.localFile), box: batch.preferredBird(for: photo)?.box)
-                                        .frame(width: 64, height: 56).clipShape(RoundedRectangle(cornerRadius: 8))
-                                }
+                                Image(systemName: selected.contains(group.id) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(selected.contains(group.id) ? Color.teal : Color.secondary)
+                                Thumbnail(url: session.folder.appendingPathComponent(item.photo.localFile), box: item.box)
+                                    .frame(width: 64, height: 56).clipShape(RoundedRectangle(cornerRadius: 8))
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text(batch.displayTitle).foregroundStyle(.primary).lineLimit(1)
-                                    Text("\(time(batch)) · \(batch.photos.count) 张").font(.caption).foregroundStyle(.secondary)
+                                    Text(item.name).foregroundStyle(.primary).lineLimit(1)
+                                    Text(item.photo.filename).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
                                 Spacer(minLength: 0)
                             }.contentShape(Rectangle())
-                        }.buttonStyle(.plain).accessibilityIdentifier("shareBatch-" + batch.id.uuidString)
-                            .accessibilityValue(selected.contains(batch.id) ? "已选择" : "未选择")
+                        }.buttonStyle(.plain).accessibilityIdentifier("shareSpecies-" + group.id)
+                            .accessibilityValue(selected.contains(group.id) ? "已选择" : "未选择")
                     }
                 } header: {
                     HStack {
-                        Text("选择批次 · \(batches.count)/\(session.batches.count)")
+                        Text("选择鸟种 · \(selected.count)/\(groups.count)")
                         Spacer()
-                        Button(selected.count == session.batches.count ? "取消全选" : "全选") {
-                            selected = selected.count == session.batches.count ? [] : Set(session.batches.map(\.id))
-                        }.textCase(nil).accessibilityIdentifier("selectAllShareBatches")
+                        Button(selected.count == groups.count ? "取消全选" : "全选") {
+                            selected = selected.count == groups.count ? [] : Set(groups.map(\.id))
+                        }.textCase(nil).accessibilityIdentifier("selectAllShareSpecies")
                     }
                 }
             }
@@ -91,12 +94,12 @@ struct BirdShareView: View {
                     }
                 }.padding().background(.bar)
             }
-            .navigationTitle("分享当日观鸟").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("导出当日汇总").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() }.disabled(busy) } }
             .interactiveDismissDisabled(busy)
             .task(id: coordinate) { await suggestTitle() }
             .sheet(item: $files) { ShareView(items: $0.urls) }
-            .sheet(item: $image) { ShareImagePreview(image: $0) }
+            .sheet(item: $image) { ShareImagePreview(image: $0).photoSaveFeedback() }
             .alert("分享", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) { Button("好") { notice = nil } } message: { Text(notice ?? "") }
         }
     }
@@ -104,18 +107,14 @@ struct BirdShareView: View {
         Button(action: perform) {
             VStack(spacing: 7) { Image(systemName: icon).font(.title3); Text(label).font(.caption.weight(.semibold)) }
                 .frame(maxWidth: .infinity).padding(.vertical, 10)
-        }.buttonStyle(.bordered).disabled(busy || batches.isEmpty).accessibilityIdentifier(identifier)
-    }
-    private func time(_ batch: BirdBatch) -> String {
-        guard let photo = batch.representative, let value = photo.result?.capturedAt ?? photo.captureMetadata?.capturedAt, value.count >= 19 else { return "时间未记录" }
-        return String(value.dropFirst(11).prefix(8))
+        }.buttonStyle(.bordered).disabled(busy || selected.isEmpty).accessibilityIdentifier(identifier)
     }
     private func exportJSON() {
         titleFocused = false
         do {
             let folder = try temporaryFolder()
             let url = folder.appendingPathComponent("InsBirding-\(session.date ?? "undated").json")
-            try BirdShareConfiguration(date: session.date, title: title, batches: batches).jsonData().write(to: url, options: .atomic)
+            try BirdShareConfiguration(date: session.date, title: title, batches: batches, summaryItems: items).jsonData().write(to: url, options: .atomic)
             files = ShareItems(urls: [url])
         } catch { notice = error.localizedDescription }
     }
@@ -174,6 +173,7 @@ struct BirdShareView: View {
 
 private struct ShareImagePreview: View {
     let image: ShareImage
+    @EnvironmentObject private var feedback: PhotoSaveFeedback
     @Environment(\.dismiss) private var dismiss
     @State private var saving = false
     @State private var notice: String?
@@ -192,7 +192,7 @@ private struct ShareImagePreview: View {
                     }.buttonStyle(.borderedProminent).disabled(saving).padding().background(.bar).accessibilityIdentifier("saveShareImage")
                 }
                 .interactiveDismissDisabled(saving)
-                .alert("分享长图", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) { Button("好") { notice = nil } } message: { Text(notice ?? "") }
+                .alert("保存失败", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) { Button("好") { notice = nil } } message: { Text(notice ?? "") }
         }
     }
     private func save() {
@@ -200,14 +200,8 @@ private struct ShareImagePreview: View {
         Task {
             defer { saving = false }
             do {
-                let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-                guard status == .authorized || status == .limited else { throw PhotoLibraryAccess.failure("未获准保存到相册，请在系统设置中允许 InsBirding 添加照片。") }
-                try await PHPhotoLibrary.shared().performChanges {
-                    let request = PHAssetCreationRequest.forAsset()
-                    let options = PHAssetResourceCreationOptions(); options.originalFilename = image.url.lastPathComponent
-                    request.addResource(with: .photo, fileURL: image.url, options: options)
-                }
-                notice = "长图已保存到系统相册，可以分享至社交媒体。"
+                try await BirdCropExport.shared.save(url: image.url, box: nil, filename: image.url.lastPathComponent)
+                feedback.saved()
             } catch { notice = error.localizedDescription }
         }
     }

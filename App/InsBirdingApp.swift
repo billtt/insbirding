@@ -32,7 +32,9 @@ struct MainView: View {
     @State private var importNotice:String?
     @State private var merging=false
     @State private var deleting:BirdBatch?
-    @State private var share: BirdShareSession?
+    @State private var titleQualities: [BirdTarget: BirdQuality] = [:]
+    @State private var summary: BirdShareSession?
+    @State private var editor: BirdNameTarget?
     @State private var zoom: BirdZoomTarget?
     var body: some View {
         GeometryReader { geometry in
@@ -40,8 +42,8 @@ struct MainView: View {
             if portrait {
                 NavigationStack {
                     VStack(spacing: 0) {
-                        horizontalBatches
                         reviewPane(vertical: true)
+                        horizontalBatches
                     }
                     .navigationTitle("").navigationBarTitleDisplayMode(.inline)
                     .toolbar { mainToolbar(portrait:true) }
@@ -79,6 +81,7 @@ struct MainView: View {
                 }
             }
         }
+        .photoSaveFeedback()
         .background(InteractionMonitor { touching in store.userInteraction(touching:touching) }.frame(width:0,height:0))
         .task {
             #if DEBUG
@@ -110,13 +113,27 @@ struct MainView: View {
         .onChange(of:scenePhase) { _, phase in
             if phase == .active { store.userInteraction(touching:false);store.retryPending() }
         }
-        .onChange(of:store.currentPhoto?.id) { _,_ in store.selectedBirdID=nil }
+        .task(id: store.selectedDateKey) {
+            let session = BirdShareSession(date: store.selectedDateKey, batches: store.visibleBatches, folder: store.folder)
+            if let quality = try? await SummaryScoring.shared.titleQualities(session: session), !Task.isCancelled {
+                titleQualities = quality
+            }
+        }
+        .onChange(of:store.currentPhoto?.id) { _,_ in
+            if store.selectedPhoto == nil { store.selectedBirdID = nil }
+        }
         .onChange(of:modelSetup.busy) { _, busy in UIApplication.shared.isIdleTimerDisabled=busy || store.receiving || store.localBenchmarkRunning }
         .onChange(of:store.receiving) { _, receiving in UIApplication.shared.isIdleTimerDisabled=receiving || modelSetup.busy || store.localBenchmarkRunning }
         .sheet(isPresented:$modelSetup.showSetup) { ModelSetupView().environmentObject(store).environmentObject(modelSetup) }
         .sheet(isPresented:$settings) { SettingsView().environmentObject(store).environmentObject(modelSetup) }
-        .sheet(item:$share) { BirdShareView(session:$0) }
-        .fullScreenCover(item:$zoom) { BirdFullScreenView(url:$0.url,box:$0.box) }
+        .sheet(item: $summary) { session in
+            DaySummaryView(session: session, measured: { titleQualities = $0 }) { target in
+                guard store.review(target) else { return }
+                summary = nil
+            }
+        }
+        .sheet(item:$editor) { BirdNameEditor(target:$0) }
+        .fullScreenCover(item:$zoom) { BirdFullScreenView(url:$0.url,box:$0.box,filename:$0.filename) }
         .sheet(isPresented:$photoPicker) {
             PhotoLibraryPicker { results in
                 photoPicker=false
@@ -159,8 +176,8 @@ struct MainView: View {
     }
     @ViewBuilder private func reviewPane(vertical: Bool) -> some View {
         if let batch = store.currentBatch, let photo = store.currentPhoto {
-            BatchReviewPane(batch: batch, photo: photo, vertical: vertical, merging: $merging) { url, box in
-                zoom = BirdZoomTarget(url:url,box:box)
+            BatchReviewPane(batch: batch, photo: photo, vertical: vertical, merging: $merging, editor: $editor) { url, box in
+                zoom = BirdZoomTarget(url:url,box:box,filename:photo.filename)
             }
         } else {
             VStack {
@@ -181,9 +198,9 @@ struct MainView: View {
     }
     @ViewBuilder private var photoActions:some View {
             Button {
-                share = BirdShareSession(date: store.selectedDateKey, batches: store.visibleBatches, folder: store.folder)
-            } label: { Image(systemName: "square.and.arrow.up") }
-                .disabled(store.visibleBatches.isEmpty).accessibilityLabel("分享当日记录").accessibilityIdentifier("shareDay")
+                summary = BirdShareSession(date: store.selectedDateKey, batches: store.visibleBatches, folder: store.folder)
+            } label: { Image(systemName: "square.grid.2x2") }
+                .disabled(store.visibleBatches.isEmpty).accessibilityLabel("当日汇总").accessibilityIdentifier("summaryDay")
             Menu {
                 Button { photoPicker=true } label: { Label("从相册选择",systemImage:"photo.on.rectangle") }
                 Button { Task {
@@ -205,7 +222,7 @@ struct MainView: View {
                     LazyHStack(spacing:8) {
                         ForEach(store.visibleBatches) { batch in
                             batchButton(batch,compact:true)
-                                .padding(.horizontal,9).frame(width:151,height:70,alignment:.leading)
+                                .padding(.horizontal,9).frame(minWidth:151, minHeight:70,alignment:.leading)
                                 .background(store.selectedBatch == batch.id ? Color.primary.opacity(0.07) : .clear,in:RoundedRectangle(cornerRadius:8))
                                 .overlay(alignment:.bottom) {
                                     if store.selectedBatch == batch.id { RoundedRectangle(cornerRadius:1).fill(Color.teal).frame(height:3) }
@@ -223,10 +240,11 @@ struct MainView: View {
             }
         }.padding(.top,6).padding(.bottom,8)
             .background(Color(uiColor:.secondarySystemGroupedBackground))
-            .overlay(alignment:.bottom) { Rectangle().fill(Color.primary.opacity(0.15)).frame(height:1) }
+            .overlay(alignment:.top) { Rectangle().fill(Color.primary.opacity(0.15)).frame(height:1) }
     }
     private func batchButton(_ batch: BirdBatch,compact:Bool=false) -> some View {
-        Button { store.select(batch) } label: {
+        let title = batch.displayTitle(qualities: titleQualities)
+        return Button { store.select(batch) } label: {
             HStack(spacing:8) {
                 if let photo = batch.representative {
                     Thumbnail(url: store.folder.appendingPathComponent(photo.localFile), box: batch.preferredBird(for:photo)?.box)
@@ -240,8 +258,9 @@ struct MainView: View {
                         }
                 }
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(batch.displayTitle).font(.subheadline.weight(.semibold))
-                        .lineLimit(1).truncationMode(.tail).frame(width:75,alignment:.leading)
+                    Text(title).font(.subheadline.weight(.semibold))
+                        .lineLimit(compact ? 1 : nil).fixedSize(horizontal: compact, vertical: true)
+                        .frame(minWidth: 75, alignment: .leading)
                     Text(captureClock(batch.representative)).font(compact ? .caption.monospacedDigit() : .subheadline.monospacedDigit()).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.padding(.vertical, 2).contentShape(Rectangle())
@@ -262,7 +281,8 @@ struct BatchReviewPane: View {
     let photo: BirdPhoto
     let vertical: Bool
     @Binding var merging: Bool
-    let showBird: (URL, BirdBox) -> Void
+    @Binding var editor: BirdNameTarget?
+    let showBird: (URL, BirdBox?) -> Void
     @State private var details=false
     var bird: RecognizedBird? { store.currentBird }
     var candidates: [Candidate] { batch.displayCandidates(for:photo,birdID:bird?.id) }
@@ -273,7 +293,15 @@ struct BatchReviewPane: View {
             let compact=geometry.size.height < 560
             let narrow=geometry.size.width < 430
             VStack(spacing:compact ? 6 : 10) {
-                BirdImageView(url:store.folder.appendingPathComponent(photo.localFile),birds:photo.result?.detectedBirds ?? [],selectedBirdID:bird?.id,vertical:vertical,selectBird:store.selectBird,showBird:showBird,photoIndex:(batch.ordered.firstIndex(where:{$0.id==photo.id}) ?? 0)+1,photoCount:batch.photos.count,previousEnabled:batch.ordered.first?.id != photo.id,nextEnabled:batch.ordered.last?.id != photo.id,previous:{store.movePhoto(-1)},next:{store.movePhoto(1)},representative:photoConfirmed,confirmRepresentative:store.confirmPhoto)
+                nameStrip
+                let ordered = batch.ordered
+                BirdImageView(url: store.folder.appendingPathComponent(photo.localFile), filename: photo.filename,
+                              birds: photo.result?.detectedBirds ?? [], selectedBirdID: bird?.id, vertical: vertical,
+                              selectBird: store.selectBird, showBird: showBird,
+                              photoIndex: (ordered.firstIndex(where: { $0.id == photo.id }) ?? 0) + 1, photoCount: ordered.count,
+                              previousEnabled: ordered.first?.id != photo.id, nextEnabled: ordered.last?.id != photo.id,
+                              previous: { store.movePhoto(-1) }, next: { store.movePhoto(1) },
+                              representative: photoConfirmed, confirmRepresentative: store.confirmPhoto)
                     .frame(maxWidth:.infinity,maxHeight:.infinity)
                     .background(Color.black.opacity(0.93)).clipShape(RoundedRectangle(cornerRadius:16))
                 if !vertical { HStack(spacing: 4) {
@@ -282,7 +310,7 @@ struct BatchReviewPane: View {
                         ScrollView(.horizontal) {
                             LazyHStack(spacing: 7) {
                                 ForEach(batch.ordered) { item in
-                                    Button { store.selectedPhoto = item.id } label: {
+                                    Button { store.selectedPhoto = item.id; store.selectedBirdID = nil } label: {
                                         Thumbnail(url: store.folder.appendingPathComponent(item.localFile))
                                             .frame(width: compact ? 56 : 68, height: compact ? 40 : 48)
                                             .clipShape(RoundedRectangle(cornerRadius: 7)).padding(3)
@@ -298,39 +326,6 @@ struct BatchReviewPane: View {
                     }
                     photoArrow(1, disabled: batch.ordered.last?.id == photo.id)
                 }.frame(height: compact ? 54 : 64) }
-                HStack(spacing:8) {
-                    if candidates.isEmpty {
-                        VStack(alignment:.leading) {
-                            Text(batch.displayTitle).font(.title2.bold())
-                            if let error=photo.error { Text(error).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
-                        }.frame(maxWidth:.infinity,alignment:.leading)
-                    } else {
-                        ScrollViewReader { proxy in
-                            ScrollView(.horizontal) {
-                                HStack(spacing:10) {
-                                    ForEach(candidates) { candidate in
-                                        CandidateCard(candidate:candidate,
-                                            currentScore:bird?.candidates.first(where:{$0.id==candidate.id})?.score,
-                                            selected:selected?.id==candidate.id,
-                                            width:vertical ? max(160,geometry.size.width-92) : min(340,max(220,geometry.size.width-92)),prominent:vertical) {
-                                                store.confirmSpecies(candidate)
-                                            }.id(candidate.id)
-                                    }
-                                }.scrollTargetLayout()
-                            }.scrollIndicators(.hidden).scrollTargetBehavior(.viewAligned)
-                                .accessibilityIdentifier("candidateStrip")
-                                .task(id:batch.id.uuidString+photo.id.uuidString+(bird?.id ?? "")) {
-                                    await Task.yield()
-                                    guard !Task.isCancelled else { return }
-                                    if let id=selected?.id { proxy.scrollTo(id,anchor:.leading) }
-                                }
-                                .onChange(of:selected?.id) { _,id in
-                                    if let id { proxy.scrollTo(id,anchor:.leading) }
-                                }
-                        }
-                    }
-                    batchActions
-                }.frame(height:52)
             }.padding(.horizontal,narrow ? 10 : 16).padding(.top,6).padding(.bottom,6)
         }
         .popover(isPresented:$details) {
@@ -346,6 +341,43 @@ struct BatchReviewPane: View {
             }.font(.subheadline).padding(24).frame(idealWidth:340)
         }
     }
+    private var nameStrip: some View {
+        HStack(spacing: 0) {
+            Button {
+                editor = BirdNameTarget(batchID: batch.id, photoID: photo.id, bird: bird, current: selected)
+            } label: {
+                Image(systemName: "pencil.circle").font(.title3).frame(width: 44, height: 48).contentShape(Rectangle())
+            }.accessibilityLabel("手动输入鸟名").accessibilityIdentifier("editBirdName")
+            if candidates.isEmpty {
+                VStack {
+                    Text(bird != nil ? "鸟框太小，可手动命名" : batch.displayTitle)
+                        .font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                    if let error = photo.error { Text(error).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                }.frame(maxWidth: .infinity)
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 0) {
+                            ForEach(Array(candidates.enumerated()), id: \.element.id) { index, candidate in
+                                CandidateCard(candidate: candidate,
+                                              currentScore: bird?.candidates.first(where: { $0.id == candidate.id })?.score,
+                                              selected: selected?.id == candidate.id, index: index, count: candidates.count) {
+                                    store.confirmSpecies(candidate)
+                                }.containerRelativeFrame(.horizontal).id(candidate.id)
+                            }
+                        }.scrollTargetLayout()
+                    }
+                    .scrollIndicators(.hidden).scrollTargetBehavior(.paging)
+                    .accessibilityIdentifier("candidateStrip")
+                    .task(id: batch.id.uuidString + photo.id.uuidString + (bird?.id ?? "") + (selected?.id ?? "")) {
+                        await Task.yield()
+                        if !Task.isCancelled, let id = selected?.id { proxy.scrollTo(id, anchor: .center) }
+                    }
+                }
+            }
+            batchActions
+        }.frame(height: 56)
+    }
     private var batchActions:some View {
         Menu {
             Button("照片详情") { details=true }
@@ -353,7 +385,7 @@ struct BatchReviewPane: View {
             Button("确认这一批的分组") { store.confirmGrouping() }
             Button("从当前照片开始拆成新批") { store.splitBeforeCurrent() }
             Button("与上一批合并") { merging=true }.disabled(store.visibleBatches.first?.id == batch.id)
-            Button("恢复自动鸟名") { store.resetSpecies() }
+            Button(batch.additionalSpecies == nil ? "恢复自动鸟名" : "恢复本批全部自动鸟名") { store.resetSpecies() }
             Button("恢复自动代表照片") { store.resetPhoto() }
         } label: {
             Image(systemName:"ellipsis.circle").frame(width:44,height:44).contentShape(Rectangle())
@@ -374,37 +406,35 @@ struct CandidateCard: View {
     let candidate: Candidate
     let currentScore: Double?
     let selected: Bool
-    let width: CGFloat
-    var prominent=false
-    let choose: ()->Void
+    let index: Int
+    let count: Int
+    let choose: () -> Void
     var body: some View {
-        let centerWidth=width*0.34
-        let sideWidth=max(0,(width-20-centerWidth-16)/2)
-        Button(action:choose) {
-            HStack(spacing:8) {
-                VStack(alignment:.leading,spacing:3) {
-                    Text(candidate.englishName).font(.caption)
-                    Text(candidate.scientificName).font(.caption2).foregroundStyle(.secondary)
-                }.lineLimit(1).minimumScaleFactor(0.75).frame(width:sideWidth,alignment:.leading)
-                Text(candidate.chineseName)
-                    .font(prominent ? .title3.weight(.bold) : .headline)
-                    .lineLimit(1).minimumScaleFactor(0.65)
-                    .multilineTextAlignment(.center).frame(width:centerWidth,alignment:.center)
-                Group {
-                    if let score=currentScore {
-                        Text(score < 0.001 ? "<0.1%" : String(format:"%.1f%%",score*100))
-                            .font(.caption).monospacedDigit().fixedSize()
-                    } else {
-                        Text("未入前5").font(.caption2).foregroundStyle(.secondary).fixedSize()
-                    }
-                }.frame(width:sideWidth,alignment:.trailing)
-            }.padding(.horizontal,10).padding(.vertical,8).frame(width:width,height:48,alignment:.leading)
-                .background(prominent ? Color.clear : (selected ? Color.teal.opacity(0.14) : Color.secondary.opacity(0.06)))
-                .clipShape(RoundedRectangle(cornerRadius:12))
-                .overlay(RoundedRectangle(cornerRadius:12).stroke(selected && !prominent ? Color.teal : .clear,lineWidth:1))
-                .overlay(alignment:.bottom) { if prominent && selected { Capsule().fill(Color.teal).frame(width:36,height:3) } }
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityIdentifier("candidate-"+candidate.id)
+        Button(action: choose) {
+            VStack(spacing: 2) {
+                ZStack {
+                    Text(candidate.chineseName)
+                        .font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 54).frame(maxWidth: .infinity)
+                    HStack {
+                        if count > 1 {
+                            Text("\(index + 1)/\(count)").foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if let score = currentScore {
+                            Text(score < 0.001 ? "<0.1%" : String(format: "%.1f%%", score * 100))
+                        } else {
+                            Text("已确认").foregroundStyle(.teal)
+                        }
+                    }.font(.caption.monospacedDigit())
+                }
+                if !candidate.scientificName.isEmpty {
+                    Text([candidate.englishName, candidate.scientificName].joined(separator: " · "))
+                        .font(.caption).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(.secondary)
+                }
+                Capsule().fill(selected ? Color.teal : .clear).frame(width: 34, height: 3)
+            }.frame(maxWidth: .infinity, minHeight: 52).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityIdentifier("candidate-" + candidate.id)
             .accessibilityValue(selected ? "已选中" : "未选中")
             .accessibilityAddTraits(selected ? .isSelected : [])
     }

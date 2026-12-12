@@ -38,7 +38,7 @@ final class InsBirdingUITests: XCTestCase {
         let next = app.buttons["下一张"]
         XCTAssertGreaterThanOrEqual(next.frame.width, 44)
         XCTAssertGreaterThanOrEqual(next.frame.height, 44)
-        XCTAssertLessThan(batches.frame.maxY, app.scrollViews["candidateStrip"].frame.minY)
+        XCTAssertGreaterThan(batches.frame.minY, app.scrollViews["candidateStrip"].frame.maxY)
         XCTAssertFalse(app.staticTexts["DSC01757-sig.jpg"].exists)
         attach(app, "portrait-review")
 
@@ -118,7 +118,7 @@ final class InsBirdingUITests: XCTestCase {
             XCTAssertLessThanOrEqual(button.frame.maxX,app.frame.maxX)
             XCTAssertLessThanOrEqual(button.frame.maxY,app.frame.maxY)
         }
-        XCTAssertLessThan(batches.frame.maxY,app.scrollViews["candidateStrip"].frame.minY)
+        XCTAssertGreaterThan(batches.frame.minY,app.scrollViews["candidateStrip"].frame.maxY)
         XCTAssertFalse(app.scrollViews["photoStrip"].exists)
         attach(app,"iphone-native-review")
         bird.tap()
@@ -143,7 +143,7 @@ final class InsBirdingUITests: XCTestCase {
         let menu=app.buttons["batchDateMenu"];XCTAssertTrue(menu.waitForExistence(timeout:15))
         XCTAssertTrue(menu.isHittable)
         XCTAssertTrue(app.buttons["addPhoto"].isHittable)
-        XCTAssertTrue(app.buttons["导出当日记录"].isHittable)
+        XCTAssertTrue(app.buttons["summaryDay"].isHittable)
         XCTAssertEqual(app.buttons["addPhoto"].frame.midY,menu.frame.midY,accuracy:3)
         XCTAssertEqual(menu.frame.midY,app.buttons["ftpRunState"].frame.midY,accuracy:3)
         XCTAssertLessThanOrEqual(menu.frame.maxY,app.scrollViews["batchStrip"].frame.minY)
@@ -170,7 +170,7 @@ final class InsBirdingUITests: XCTestCase {
         let batch=app.buttons["batch-DSC03152.JPG"];XCTAssertTrue(batch.waitForExistence(timeout:15));batch.tap()
         XCTAssertFalse(app.buttons["confirmPhoto"].exists);XCTAssertFalse(app.buttons["confirmSpecies"].exists)
         let strip=app.scrollViews["candidateStrip"],a=app.buttons["candidate-Calidris ptilocnemis"],b=app.buttons["candidate-Calidris alpina"]
-        XCTAssertGreaterThanOrEqual(strip.frame.minY,app.buttons["enlargedBird"].frame.maxY)
+        XCTAssertLessThanOrEqual(strip.frame.maxY,app.buttons["enlargedBird"].frame.minY)
         XCTAssertLessThanOrEqual(strip.frame.maxY,app.frame.maxY)
         XCTAssertEqual(a.value as? String,"已选中")
         strip.swipeLeft();XCTAssertEqual(a.value as? String,"已选中")
@@ -278,20 +278,13 @@ final class InsBirdingUITests: XCTestCase {
         XCTAssertTrue(cancel.waitForExistence(timeout:10));cancel.tap()
         XCTAssertTrue(app.buttons["saveBirdToPhotos"].waitForExistence(timeout:10))
         app.buttons["saveBirdToPhotos"].tap()
-        let springboard=XCUIApplication(bundleIdentifier:"com.apple.springboard")
-        let allow=springboard.buttons.matching(NSPredicate(format:"label IN %@",["仅添加照片","允许","Allow Adding Photos","Allow"])).firstMatch
-        if allow.waitForExistence(timeout:3) { allow.tap() }
-        XCTAssertTrue(app.alerts["保存鸟图"].waitForExistence(timeout:15))
-        XCTAssertTrue(app.staticTexts["鸟图已保存到系统相册。"].exists)
-        app.alerts["保存鸟图"].buttons["好"].tap()
+        assertPhotoSaved(app)
         app.buttons["enlargedBird"].tap()
         XCTAssertTrue(app.scrollViews["zoomableBird"].waitForExistence(timeout:10))
         let fullScreenSave=app.buttons["saveBirdFullScreen"]
         expectation(for:NSPredicate(format:"hittable == true"),evaluatedWith:fullScreenSave);waitForExpectations(timeout:5)
         fullScreenSave.tap()
-        XCTAssertTrue(app.alerts["保存鸟图"].waitForExistence(timeout:10))
-        XCTAssertTrue(app.staticTexts["鸟图已保存到系统相册。"].exists)
-        app.alerts["保存鸟图"].buttons["好"].tap()
+        assertPhotoSaved(app)
         attach(app,"phone-v2-fullscreen")
         app.scrollViews["zoomableBird"].pinch(withScale:1.8,velocity:1)
         waitForZoom(app.scrollViews["zoomableBird"],above:1.2)
@@ -310,7 +303,7 @@ final class InsBirdingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["representativePhotoSelection"].isHittable)
         XCTAssertTrue(app.buttons["batchDateMenu"].isHittable)
         XCTAssertEqual(app.buttons["batchDateMenu"].frame.midY,app.buttons["连接与设置"].frame.midY,accuracy:3)
-        XCTAssertTrue(app.buttons["导出当日记录"].isHittable)
+        XCTAssertTrue(app.buttons["summaryDay"].isHittable)
         XCTAssertTrue(app.buttons["addPhoto"].isHittable)
         XCTAssertLessThan(app.buttons["toggleFTP"].frame.midX,app.images["fullPhotoBitmap"].frame.minX)
         XCTAssertGreaterThan(app.buttons["toggleFTP"].frame.minY,batch.frame.maxY)
@@ -318,7 +311,7 @@ final class InsBirdingUITests: XCTestCase {
         let crop=app.buttons["enlargedBird"]
         XCTAssertLessThanOrEqual(crop.frame.maxX,app.frame.maxX)
         XCTAssertLessThanOrEqual(crop.frame.maxY,app.frame.maxY)
-        XCTAssertGreaterThanOrEqual(app.scrollViews["candidateStrip"].frame.minY,app.scrollViews["photoStrip"].frame.maxY)
+        XCTAssertLessThanOrEqual(app.scrollViews["candidateStrip"].frame.maxY,app.scrollViews["photoStrip"].frame.minY)
         print("Landscape app bounds: \(app.frame), screen: \(XCUIScreen.main.screenshot().image.size)")
         let landscape=XCTAttachment(screenshot:XCUIScreen.main.screenshot());landscape.name="tablet-v3-landscape-screen";landscape.lifetime = .keepAlways;add(landscape)
         XCUIDevice.shared.orientation = .portrait

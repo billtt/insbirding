@@ -105,4 +105,75 @@ import InsBirdingCore
         XCTAssertNil(store.selectedDateKey);XCTAssertEqual(store.currentBatch?.id,unknown.id)
     }
 
+
+    func testEnteredNamesAndDailyChoicesPersistSeparately() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = BirdStore(rootURL: root)
+        let day = "2000-01-02"
+        var first = photo(day: day, name: "demo1.jpg"), second = photo(day: day, name: "demo2.jpg")
+        let box = BirdBox(x: 0.2, y: 0.1, width: 0.7, height: 0.6)
+        let bird = RecognizedBird(id: "target", box: box, candidates: [Candidate("A", score: 0.9)])
+        first.result?.birds = [bird]; second.result?.birds = [bird]
+        let batch = BirdBatch(photos: [first, second])
+        store.batches = [batch]; store.select(batch); store.confirmPhoto()
+        store.setSpecies(try XCTUnwrap(Candidate.entered("  测试名称 ", matching: [])), batchID: batch.id, photoID: second.id, bird: bird)
+        let session = BirdShareSession(date: day, batches: store.batches, folder: store.folder)
+        let a = BirdTarget(photoID: first.id, box: box), b = BirdTarget(photoID: second.id, box: box)
+        let quality = BirdQuality(width: 100, height: 100, sharpness: nil)
+        let group = try XCTUnwrap(DaySummary(batches: session.batches, date: day, qualities: [a: quality, b: quality]).groups.first)
+        XCTAssertEqual(group.ranked.count, 2)
+        let index = root.appendingPathComponent("records.json"), before = try Data(contentsOf: index)
+        try session.saveChoices([group.id: try XCTUnwrap(group.choice(for: b))])
+        XCTAssertEqual(try Data(contentsOf: index), before)
+        let restored = BirdStore(rootURL: root)
+        XCTAssertEqual(restored.currentBatch?.confirmedSpecies?.chineseName, "测试名称")
+        XCTAssertEqual(restored.currentBatch?.confirmedSpeciesPhotoID, second.id)
+        XCTAssertEqual(restored.currentBatch?.confirmedPhotoID, first.id)
+        let reopened = BirdShareSession(date: day, batches: restored.batches, folder: restored.folder)
+        XCTAssertEqual(group.selected(try reopened.loadChoices()[group.id]).id, b)
+        XCTAssertTrue(try BirdShareSession(date: nil, batches: [], folder: restored.folder).loadChoices().isEmpty)
+    }
+
+    func testSummaryRenamePersistsTheCorrectCropsAndMovesOnlyTheirPick() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = BirdStore(rootURL: root)
+        let day = "2000-01-02"
+        let box = BirdBox(x: 0, y: 0, width: 0.5, height: 0.5)
+        var first = photo(day: day, name: "first.jpg"), next = photo(day: day, name: "next.jpg")
+        let bird = RecognizedBird(id: "bird", box: box, candidates: [Candidate("Incorrect", score: 0.9)])
+        first.result?.birds = [bird]
+        next.result?.birds = [bird]
+        store.batches = [BirdBatch(photos: [first])]
+        let session = BirdShareSession(date: day, batches: store.batches, folder: store.folder)
+        let target = BirdTarget(photoID: first.id, box: box)
+        let quality = [target: BirdQuality(width: 300, height: 300, sharpness: nil)]
+        let summary = DaySummary(batches: session.batches, date: day, qualities: quality)
+        let group = try XCTUnwrap(summary.groups.first)
+        let picks = [group.id: try XCTUnwrap(group.choice(for: target))]
+        try session.saveChoices(picks)
+        store.batches[0].photos.append(next)
+        let name = try XCTUnwrap(Candidate.entered("更正鸟名", matching: []))
+        // Simulate a failed records write after moving a hand-picked image.
+        let blocked = root.appendingPathComponent("records.json")
+        try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: false)
+        XCTAssertThrowsError(try store.renameSummaryGroup(group, to: name, session: session, summary: summary, choices: picks))
+        XCTAssertEqual(try session.loadChoices(), picks)
+        XCTAssertEqual(store.batches.first?.displayTitle, "Incorrect")
+        try FileManager.default.moveItem(at: blocked, to: root.appendingPathComponent("blocked"))
+
+        let updated = try store.renameSummaryGroup(group, to: name, session: session, summary: summary, choices: picks)
+        XCTAssertEqual(updated.session.batches.first?.photos.count, 1)
+        XCTAssertEqual(updated.session.batches.first?.displayTitle, name.chineseName)
+        let restored = BirdStore(rootURL: root)
+        XCTAssertEqual(restored.batches.first?.photos.count, 2)
+        XCTAssertEqual(restored.batches.first?.selectedCandidate(for: first, birdID: bird.id)?.id, name.id)
+        XCTAssertEqual(restored.batches.first?.selectedCandidate(for: next, birdID: bird.id)?.id, "Incorrect")
+        XCTAssertEqual(try session.loadChoices(), updated.choices)
+        XCTAssertEqual(updated.choices[name.id]?.target, target)
+        XCTAssertNil(updated.choices[group.id])
+        XCTAssertThrowsError(try store.renameSummaryGroup(group, to: name, session: session, summary: summary, choices: picks))
+        XCTAssertEqual(try session.loadChoices(), updated.choices)
+    }
 }

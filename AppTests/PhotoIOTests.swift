@@ -49,4 +49,45 @@ final class PhotoIOTests:XCTestCase {
         let properties=try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source,0,nil) as? [String:Any])
         XCTAssertEqual((properties[kCGImagePropertyOrientation as String] as? Int) ?? 1,1)
     }
+
+    func testSummaryUsesOrientedOriginalSizeAndClipsToImage() throws {
+        let url = try fixture(orientation: 6)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let target = BirdTarget(photoID: UUID(), box: BirdBox(x: 0.5, y: 0, width: 0.6, height: 1))
+        let tiny = BirdTarget(photoID: target.photoID, box: BirdBox(x: 0.75, y: 0, width: 0.3, height: 1))
+        let measured = SummaryScoring.measure(url: url, targets: [target, tiny])
+        let score = try XCTUnwrap(measured[target])
+        XCTAssertEqual(score.width, 40)
+        XCTAssertEqual(score.height, 120)
+        // Rotating the red/blue fixture turns its vertical edge into a horizontal one.
+        XCTAssertNotNil(score.sharpness)
+        let small = try XCTUnwrap(measured[tiny])
+        XCTAssertNil(small.sharpness)
+        XCTAssertEqual(small.score, 2400)
+    }
+
+    func testFocusPrefersSharpCenterAndIgnoresBusyBorder() throws {
+        func focus(blur: Bool, flat: Bool = false) throws -> Double? {
+            var pixels = [UInt8](repeating: 0, count: 200 * 200)
+            for y in 0..<200 {
+                for x in 0..<200 {
+                    let border = x < 30 || x > 170 || y < 30 || y > 170
+                    let stripe = (x + y / 4) % 24
+                    let soft = 25 + min(stripe, 24 - stripe) * 17
+                    let hard = stripe < 12 ? 25 : 229
+                    pixels[y * 200 + x] = UInt8(border ? hard : (flat ? 128 : (blur ? soft : hard)))
+                }
+            }
+            return try pixels.withUnsafeMutableBytes { data in
+                let context = try XCTUnwrap(CGContext(data: data.baseAddress, width: 200, height: 200,
+                    bitsPerComponent: 8, bytesPerRow: 200, space: CGColorSpaceCreateDeviceGray(),
+                    bitmapInfo: CGImageAlphaInfo.none.rawValue))
+                return SummaryScoring.sharpness(image: try XCTUnwrap(context.makeImage()),
+                    rect: CGRect(x: 0, y: 0, width: 1, height: 1))
+            }
+        }
+        XCTAssertNil(try focus(blur: false, flat: true))
+        let sharp = try XCTUnwrap(focus(blur: false)), soft = try XCTUnwrap(focus(blur: true))
+        XCTAssertGreaterThan(sharp, soft + 0.5)
+    }
 }

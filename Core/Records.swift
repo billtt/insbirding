@@ -6,9 +6,19 @@ public struct Candidate: Codable, Hashable, Sendable, Identifiable {
     public var englishName: String
     public var score: Double
     public var ebirdCode: String?
-    public var id: String { scientificName }
+    public var id: String { scientificName.isEmpty ? "manual:" + chineseName : scientificName }
     public init(_ name: String, score: Double) {
         scientificName = name; chineseName = name; englishName = name; self.score = score
+    }
+    public static func entered(_ text: String, matching names: [Candidate]) -> Candidate? {
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        if let known = names.first(where: {
+            [$0.chineseName, $0.englishName, $0.scientificName].contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+        }) { return known }
+        var custom = Candidate("", score: 0)
+        custom.chineseName = name
+        return custom
     }
 }
 public struct BirdBox: Codable, Hashable, Sendable {
@@ -21,6 +31,7 @@ public struct RecognizedBird: Codable, Identifiable, Sendable {
     public var box: BirdBox
     public var candidates: [Candidate]
     public var detectionScore: Double?
+    public var quality: BirdQuality?
     public init(id:String,box:BirdBox,candidates:[Candidate],detectionScore:Double?=nil) { self.id=id;self.box=box;self.candidates=candidates;self.detectionScore=detectionScore }
 }
 public enum BirdHitTest {
@@ -90,6 +101,7 @@ public struct BirdBatch: Codable, Identifiable, Sendable {
     public var confirmedPhotoID: UUID?
     public var confirmedPhotoBirdID: String?
     public var confirmedSpeciesBirdID: String?
+    public var additionalSpecies: [BirdTarget: Candidate]?
     public init(photos: [BirdPhoto], burstKey: String? = nil) { self.photos = photos; self.burstKey = burstKey }
     public var ordered: [BirdPhoto] { photos.sorted { $0.sortKey == $1.sortKey ? $0.id.uuidString < $1.id.uuidString : $0.sortKey < $1.sortKey } }
     public var automaticPhoto: BirdPhoto? {
@@ -104,12 +116,7 @@ public struct BirdBatch: Codable, Identifiable, Sendable {
     }
     public var representative: BirdPhoto? { ordered.first { $0.id == confirmedPhotoID } ?? automaticPhoto }
     public var species: Candidate? { confirmedSpecies ?? automaticPhoto?.result?.candidates.first }
-    public var displayTitle: String {
-        if let species { return species.chineseName }
-        if photos.contains(where: { $0.result == nil && $0.error == nil }) { return "等待识别" }
-        if photos.contains(where: { $0.error != nil }) { return "识别失败，待重试" }
-        return "未检测到鸟"
-    }
+    public var displayTitle: String { displayTitle(qualities: [:]) }
     public func preferredBird(for photo: BirdPhoto) -> RecognizedBird? {
         let birds = photo.result?.detectedBirds ?? []
         let id = confirmedPhotoID == photo.id ? confirmedPhotoBirdID : nil
@@ -117,22 +124,93 @@ public struct BirdBatch: Codable, Identifiable, Sendable {
         return birds.first { $0.id == (id ?? speciesID) } ?? birds.first
     }
     public func speciesApplies(to photo: BirdPhoto, birdID: String?) -> Bool {
+        // A correction made on a multi-bird frame belongs only to that target.
+        if let sourceID = confirmedSpeciesPhotoID, sourceID != photo.id,
+           let source = photos.first(where: { $0.id == sourceID }),
+           (source.result?.detectedBirds.count ?? 0) > 1 { return false }
         guard (photo.result?.detectedBirds.count ?? 0) > 1 else { return true }
         return confirmedSpeciesPhotoID == photo.id && (confirmedSpeciesBirdID ?? "bird-1") == birdID
     }
+    public func confirmedName(for photo: BirdPhoto, birdID: String?) -> Candidate? {
+        let id = birdID ?? "bird-1"
+        if let additionalSpecies, let bird = photo.result?.detectedBirds.first(where: { $0.id == id }),
+           let name = additionalSpecies[BirdTarget(photoID: photo.id, box: bird.box)] { return name }
+        return speciesApplies(to: photo, birdID: id) ? confirmedSpecies : nil
+    }
+
+    /// The original batch decision stays independent of corrections to other birds.
+    public mutating func confirmName(_ candidate: Candidate, photo: BirdPhoto, bird: RecognizedBird?) {
+        if let bird {
+            let target = BirdTarget(photoID: photo.id, box: bird.box)
+            if additionalSpecies?[target] != nil {
+                additionalSpecies?[target] = candidate
+                return
+            }
+        }
+        if let previous = confirmedSpecies, !speciesApplies(to: photo, birdID: bird?.id) {
+            var others = additionalSpecies ?? [:]
+            if let bird, (photo.result?.detectedBirds.count ?? 0) > 1 {
+                others[BirdTarget(photoID: photo.id, box: bird.box)] = candidate
+                additionalSpecies = others
+                return
+            }
+            // Switching from a particular bird in a flock to a single-bird burst.
+            if let source = photos.first(where: { $0.id == confirmedSpeciesPhotoID }),
+               let old = source.result?.detectedBirds.first(where: { $0.id == (confirmedSpeciesBirdID ?? "bird-1") }) {
+                others[BirdTarget(photoID: source.id, box: old.box)] = previous
+                additionalSpecies = others
+            }
+        }
+        confirmedSpecies = candidate
+        confirmedSpeciesPhotoID = photo.id
+        confirmedSpeciesBirdID = bird?.id
+    }
+
+    /// A summary edit applies only to the crops shown, even when a burst contains
+    /// multiple species or a new photo arrived while the editor was open.
+    mutating func correctNames(_ targets: Set<BirdTarget>, from source: String, to candidate: Candidate,
+                               on date: String?) -> Bool {
+        var remaining = targets
+        var primaryTargets = Set<BirdTarget>()
+        var canUpdatePrimary = confirmedSpecies?.id.lowercased() == source
+        for photo in photos {
+            let birds = photo.result?.detectedBirds ?? []
+            if birds.isEmpty && speciesApplies(to: photo, birdID: nil) { canUpdatePrimary = false }
+            for bird in birds {
+                let key = BirdTarget(photoID: photo.id, box: bird.box)
+                let primary = additionalSpecies?[key] == nil && speciesApplies(to: photo, birdID: bird.id)
+                guard targets.contains(key) else {
+                    if primary { canUpdatePrimary = false }
+                    continue
+                }
+                guard remaining.remove(key) != nil, photo.captureDay == date,
+                      selectedCandidate(for: photo, birdID: bird.id)?.id.lowercased() == source else { return false }
+                if primary { primaryTargets.insert(key) }
+            }
+        }
+        guard remaining.isEmpty else { return false }
+        var name = candidate
+        name.score = 0 // The score of the destination photo is not evidence for this crop.
+        if canUpdatePrimary && !primaryTargets.isEmpty { confirmedSpecies = name }
+        var others = additionalSpecies ?? [:]
+        for key in targets where !canUpdatePrimary || !primaryTargets.contains(key) { others[key] = name }
+        additionalSpecies = others.isEmpty ? nil : others
+        return true
+    }
+
     public func orderedCandidates(for photo: BirdPhoto, birdID: String? = nil) -> [Candidate] {
         let bird = photo.result?.detectedBirds.first { $0.id == birdID }
         var ranked = (bird?.candidates ?? photo.result?.candidates ?? []).sorted {
             $0.score == $1.score ? $0.id < $1.id : $0.score > $1.score
         }
         // Keep the model's score order. An earlier decision with no current score goes last.
-        if let confirmedSpecies, speciesApplies(to:photo,birdID:birdID ?? "bird-1"),
+        if let confirmedSpecies = confirmedName(for: photo, birdID: birdID),
            !ranked.contains(where:{$0.id == confirmedSpecies.id}) { ranked.append(confirmedSpecies) }
         return ranked
     }
     public func selectedCandidate(for photo:BirdPhoto,birdID:String?=nil)->Candidate? {
         let ranked=orderedCandidates(for:photo,birdID:birdID)
-        if let confirmedSpecies,speciesApplies(to:photo,birdID:birdID ?? "bird-1") {
+        if let confirmedSpecies = confirmedName(for: photo, birdID: birdID) {
             return ranked.first { $0.id == confirmedSpecies.id }
         }
         return ranked.first
@@ -149,7 +227,7 @@ public struct BirdBatch: Codable, Identifiable, Sendable {
         }
         // Always retain the selected name so returning to a batch can reveal it,
         // even when a newer photo's 95% cutoff would otherwise hide that decision.
-        if let confirmedSpecies,speciesApplies(to:photo,birdID:birdID ?? "bird-1") { visibleIDs.insert(confirmedSpecies.id) }
+        if let confirmedSpecies = confirmedName(for: photo, birdID: birdID) { visibleIDs.insert(confirmedSpecies.id) }
         return ranked.filter { visibleIDs.contains($0.id) }
     }
     public var needsGroupingReview: Bool { !groupingConfirmed }

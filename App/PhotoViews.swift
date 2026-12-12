@@ -14,6 +14,7 @@ private actor PhotoPixels {
     private let cache = NSCache<NSString, UIImage>()
     init() { cache.totalCostLimit = 64 * 1024 * 1024; cache.countLimit = 100 }
     func load(_ request: PhotoRequest) -> UIImage? {
+        guard !Task.isCancelled else { return nil }
         let key = "\(request.url.path)|\(String(describing: request.box))|\(request.maxPixels)" as NSString
         if let image = cache.object(forKey: key) { return image }
         guard let source = CGImageSourceCreateWithURL(request.url as CFURL, nil) else { return nil }
@@ -81,16 +82,18 @@ struct Thumbnail: View {
 struct BirdZoomTarget: Identifiable {
     let id = UUID()
     let url: URL
-    let box: BirdBox
+    let box: BirdBox?
+    var filename: String?
 }
 
 struct BirdImageView: View {
     let url: URL
+    let filename: String
     let birds: [RecognizedBird]
     let selectedBirdID: String?
     let vertical: Bool
     let selectBird: (String) -> Void
-    let showBird: (URL, BirdBox) -> Void
+    let showBird: (URL, BirdBox?) -> Void
     let photoIndex:Int
     let photoCount:Int
     let previousEnabled:Bool
@@ -105,17 +108,17 @@ struct BirdImageView: View {
             let gap: CGFloat = 10
             if vertical {
                 VStack(spacing: gap) {
+                    if box != nil { enlargedBird.frame(maxWidth: .infinity, maxHeight: .infinity) }
                     HStack(spacing:2) {
                         stepButton(-1,enabled:previousEnabled,action:previous)
                         fullImage
                         stepButton(1,enabled:nextEnabled,action:next)
-                    }.frame(height:max(1,(geometry.size.height-gap)*0.38))
-                    enlargedBird.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }.frame(height:box == nil ? geometry.size.height : max(1,(geometry.size.height-gap)*0.38))
                 }
             } else {
                 HStack(spacing: gap) {
-                    fullImage.frame(width: max(1, (geometry.size.width - gap) * 0.52))
-                    enlargedBird.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if box != nil { enlargedBird.frame(maxWidth: .infinity, maxHeight: .infinity) }
+                    fullImage.frame(width: box == nil ? geometry.size.width : max(1, (geometry.size.width - gap) * 0.52))
                 }
             }
         }
@@ -142,6 +145,13 @@ struct BirdImageView: View {
                 let width = image.size.width * scale, height = image.size.height * scale
                 ZStack(alignment: .topLeading) {
                     Image(uiImage: image).resizable().frame(width: width, height: height).accessibilityLabel("全图与鸟框").accessibilityIdentifier("fullPhotoBitmap")
+                        .contentShape(Rectangle())
+                        .onTapGesture { point in
+                            if let id = BirdHitTest.selectedID(x: point.x / width, y: point.y / height, birds: birds, currentID: selectedBirdID) {
+                                selectBird(id)
+                            } else { showBird(url, nil) }
+                        }
+                        .accessibilityAction(named: "全屏查看全图") { showBird(url, nil) }
                     ForEach(birds) { bird in
                         let box = bird.box
                         Rectangle().strokeBorder(.yellow, style: StrokeStyle(lineWidth: 2, dash: bird.id == selectedBirdID ? [] : [6, 4]))
@@ -154,9 +164,6 @@ struct BirdImageView: View {
                         }
                     }
                 }.frame(width: width, height: height).contentShape(Rectangle())
-                    .gesture(SpatialTapGesture().onEnded { value in
-                        if let id = BirdHitTest.selectedID(x: value.location.x / width, y: value.location.y / height, birds: birds, currentID: selectedBirdID) { selectBird(id) }
-                    })
                     .overlay(alignment:.topTrailing) {
                         Button(action:confirmRepresentative) {
                             Circle()
@@ -177,6 +184,9 @@ struct BirdImageView: View {
                 .padding(.horizontal,7).padding(.vertical,4).foregroundStyle(.white)
                 .background(.black.opacity(0.6),in:Capsule()).padding(4).allowsHitTesting(false)
                 .accessibilityIdentifier("photoCounter")
+        }
+        .overlay(alignment:.bottomLeading) {
+            SaveBirdPhotoButton(url:url,box:nil,filename:filename,accessibilityID:"saveFullPhoto").padding(4)
         }
         .overlay(alignment:.bottomTrailing) {
             if birds.count>1 {
@@ -220,7 +230,8 @@ struct BirdImageView: View {
 
 struct BirdFullScreenView: View {
     let url: URL
-    let box: BirdBox
+    let box: BirdBox?
+    var filename: String?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -229,7 +240,7 @@ struct BirdFullScreenView: View {
                 ZoomableBirdImage(image: image)
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
             HStack {
-                SaveBirdPhotoButton(url:url,box:box,accessibilityID:"saveBirdFullScreen")
+                SaveBirdPhotoButton(url:url,box:box,filename:filename,accessibilityID:box == nil ? "saveOriginalFullScreen" : "saveBirdFullScreen")
                 Spacer()
                 Button { dismiss() } label: {
                 Image(systemName: "xmark").font(.title3.bold()).frame(width: 52, height: 52)
@@ -237,7 +248,7 @@ struct BirdFullScreenView: View {
             }.foregroundStyle(.white).padding(12)
                 .accessibilityLabel("关闭全屏").accessibilityIdentifier("closeBirdFullScreen")
             }.padding(.leading,12)
-        }.statusBarHidden()
+        }.photoSaveFeedback().statusBarHidden()
     }
 }
 
@@ -301,5 +312,20 @@ private final class BirdZoomScrollView: UIScrollView, UIScrollViewDelegate {
             let size = CGSize(width: bounds.width / scale, height: bounds.height / scale)
             zoom(to: CGRect(x: point.x - size.width / 2, y: point.y - size.height / 2, width: size.width, height: size.height), animated: true)
         }
+    }
+}
+
+/// Square stage with the complete crop visible, like the two-column export.
+struct SummaryCrop: View {
+    let url: URL
+    let box: BirdBox
+    var body: some View {
+        Color(uiColor: .tertiarySystemFill)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                LoadedPhoto(request: PhotoRequest(url: url, box: box, maxPixels: 720)) { image in
+                    Image(uiImage: image).resizable().scaledToFit()
+                }
+            }.clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }

@@ -111,6 +111,15 @@ import InsBirdingCore
         catch { message="保存失败：\(error.localizedDescription)" }
     }
     func select(_ b: BirdBatch) { selectedDateKey=b.dateKey;selectedBatch=b.id; selectedPhoto=b.representative?.id; selectedBirdID=nil }
+    func review(_ target: BirdTarget) -> Bool {
+        guard let batch = batches.first(where: { $0.photos.contains(where: { $0.id == target.photoID }) }),
+              let photo = batch.photos.first(where: { $0.id == target.photoID }),
+              let bird = photo.result?.detectedBirds.first(where: { $0.box == target.box }) else { return false }
+        select(batch)
+        selectedPhoto = photo.id
+        selectedBirdID = bird.id
+        return true
+    }
     func moveBatch(_ step: Int) {
         let visible=visibleBatches
         guard let i=visible.firstIndex(where:{$0.id==selectedBatch}),visible.indices.contains(i+step) else { return }
@@ -121,18 +130,61 @@ import InsBirdingCore
         selectedPhoto=b.ordered[i+step].id; selectedBirdID=nil
     }
     func confirmSpecies(_ candidate: Candidate) {
-        guard let i=batches.firstIndex(where:{$0.id==selectedBatch}) else { return }
-        guard currentBird?.candidates.contains(where:{$0.id==candidate.id}) == true else { return }
-        let birdID=currentBird?.id
-        batches[i].confirmedSpecies=candidate; batches[i].confirmedSpeciesPhotoID=currentPhoto?.id
-        batches[i].confirmedSpeciesBirdID=birdID; persist()
+        guard let batchID = selectedBatch, let photo = currentPhoto, let bird = currentBird,
+              let actual = bird.candidates.first(where: { $0.id == candidate.id }) else { return }
+        setSpecies(actual, batchID: batchID, photoID: photo.id, bird: bird)
+    }
+    func setSpecies(_ candidate: Candidate, batchID: UUID, photoID: UUID, bird: RecognizedBird?) {
+        guard let i = batches.firstIndex(where: { $0.id == batchID }),
+              let photo = batches[i].photos.first(where: { $0.id == photoID }),
+              !candidate.chineseName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        if let bird, photo.result?.detectedBirds.contains(where: { $0.id == bird.id && $0.box == bird.box }) != true {
+            message = "鸟框已更新，请重新选择目标。"
+            return
+        }
+        batches[i].confirmName(candidate, photo: photo, bird: bird)
+        persist()
+    }
+    func renameSummaryGroup(_ group: SpeciesSummary, to name: Candidate, session: BirdShareSession,
+                            summary: DaySummary, choices: [String: SummaryChoice]) throws
+        -> (session: BirdShareSession, choices: [String: SummaryChoice]) {
+        guard storageHealthy, session.folder == folder,
+              !name.chineseName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw PhotoLibraryAccess.failure("记录不可用或鸟名为空，未修改。")
+        }
+        // Update the frozen gallery and the live records separately. New arrivals
+        // belong in the saved records, but not in this edit or its export.
+        guard let snapshot = group.correcting(to: name, on: session.date, in: session.batches),
+              let live = group.correcting(to: name, on: session.date, in: batches) else {
+            throw PhotoLibraryAccess.failure("照片、鸟框或鸟名已有变化，请重新打开当日汇总。")
+        }
+        let picks = summary.choicesAfterRenaming(group, to: name, choices: choices)
+        let data = try JSONEncoder().encode(live)
+        if picks != choices { try session.saveChoices(picks) }
+        do {
+            try data.write(to: index, options: .atomic)
+        } catch {
+            if picks != choices { try session.saveChoices(choices) }
+            throw error
+        }
+        batches = live
+        var updated = session
+        updated.batches = snapshot
+        return (updated, picks)
     }
     func confirmPhoto() {
         guard let i=batches.firstIndex(where:{$0.id==selectedBatch}),let photo=currentPhoto else { return }
         let birdID=currentBird?.id
         batches[i].confirmedPhotoID=photo.id; batches[i].confirmedPhotoBirdID=birdID; persist()
     }
-    func resetSpecies() { if let i=batches.firstIndex(where:{$0.id==selectedBatch}) { batches[i].confirmedSpecies=nil; batches[i].confirmedSpeciesPhotoID=nil; batches[i].confirmedSpeciesBirdID=nil; persist() } }
+    func resetSpecies() {
+        guard let i = batches.firstIndex(where: { $0.id == selectedBatch }) else { return }
+        batches[i].confirmedSpecies = nil
+        batches[i].confirmedSpeciesPhotoID = nil
+        batches[i].confirmedSpeciesBirdID = nil
+        batches[i].additionalSpecies = nil
+        persist()
+    }
     func resetPhoto() { if let i=batches.firstIndex(where:{$0.id==selectedBatch}) { batches[i].confirmedPhotoID=nil; batches[i].confirmedPhotoBirdID=nil; persist() } }
     func confirmGrouping() { if let i=batches.firstIndex(where:{$0.id==selectedBatch}) { batches[i].groupingConfirmed=true; persist() } }
     func splitBeforeCurrent() {
@@ -307,7 +359,7 @@ import InsBirdingCore
             for index in batches.indices { batches[index].remapBirdReferences(photoID:id,aliases:aliases) }
             if currentPhoto?.id == id,let selected=selectedBirdID,let replacement=aliases[selected] { selectedBirdID=replacement }
         }
-        if let key=result?.burstKey,!batches[b].groupingConfirmed,batches[b].confirmedSpecies==nil,batches[b].confirmedPhotoID==nil {
+        if let key=result?.burstKey,!batches[b].groupingConfirmed,batches[b].confirmedSpecies==nil,batches[b].additionalSpecies==nil,batches[b].confirmedPhotoID==nil {
             if let other=batches.firstIndex(where:{$0.id != batches[b].id && $0.burstKey==key}) {
                 let moved=batches[b].photos.remove(at:p); batches[other].photos.append(moved)
                 if batches[b].photos.isEmpty {

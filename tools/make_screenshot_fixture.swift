@@ -6,13 +6,14 @@ import Foundation
 
 @main struct ScreenshotFixture {
     static func main() throws {
-        guard CommandLine.arguments.count == 2 else { fatalError("Provide a dedicated output directory") }
+        let multi = CommandLine.arguments.last == "--multi"
+        guard CommandLine.arguments.count == (multi ? 3 : 2) else { fatalError("Provide a dedicated output directory") }
         let root = URL(fileURLWithPath: CommandLine.arguments[1]), fm = FileManager.default
         try fm.createDirectory(at: root.appendingPathComponent("Photos"), withIntermediateDirectories: true)
         let names = [("大山雀", "Great Tit", "Parus major"), ("白鹡鸰", "White Wagtail", "Motacilla alba"), ("白头鹎", "Light-vented Bulbul", "Pycnonotus sinensis")]
         var batches: [BirdBatch] = []
         for (index, item) in names.enumerated() {
-            let image = draw(index: index)
+            let image = draw(index: index, multi: multi && index == 2)
             var photos: [BirdPhoto] = []
             for frame in 1...[7,11,5][index] {
                 let file = "DEMO_\(index+1)_\(frame).jpg"
@@ -28,7 +29,19 @@ import Foundation
                 let bird = RecognizedBird(id: "bird-1", box: BirdBox(x: 0.48, y: 0.21, width: 0.36, height: 0.48), candidates: [primary, alternative], detectionScore: 0.9)
                 var metadata = PhotoMetadata.read(Data(), filename: file)
                 metadata.capturedAt = String(format: "2000-01-02T09:%02d:%02d", 10+index*5, frame)
-                photo.result = Recognition(sha256: "synthetic", metadata: metadata, birds: [bird], rawDetectionCount: 1, aliases: [:], model: "DEMO: synthetic UI fixture, not model output", seconds: 0)
+                var birds = [bird]
+                if multi && index == 2 {
+                    let wagtail = batches[1].photos[0].result!.candidates[0]
+                    birds.append(RecognizedBird(id: "bird-2", box: BirdBox(x: 0.15, y: 0.23, width: 0.26, height: 0.38),
+                                                candidates: [wagtail], detectionScore: 0.92))
+                    if frame == 2 {
+                        var uncertain = alternative
+                        uncertain.score = 0.99
+                        birds.append(RecognizedBird(id: "bird-3", box: BirdBox(x: 0.65, y: 0.73, width: 0.2, height: 0.22),
+                                                    candidates: [uncertain], detectionScore: 0.30))
+                    }
+                }
+                photo.result = Recognition(sha256: "synthetic", metadata: metadata, birds: birds, rawDetectionCount: birds.count, aliases: [:], model: "DEMO: synthetic UI fixture, not model output", seconds: 0)
                 photos.append(photo)
             }
             var batch = BirdBatch(photos: photos)
@@ -38,7 +51,7 @@ import Foundation
         try JSONEncoder().encode(batches).write(to: root.appendingPathComponent("records.json"), options: .atomic)
         print("Prepared synthetic illustrations and demo records; no real photographs or inference results")
     }
-    static func draw(index: Int) -> CGImage {
+    static func draw(index: Int, multi: Bool) -> CGImage {
         let context = CGContext(data: nil, width: 1600, height: 1000, bitsPerComponent: 8, bytesPerRow: 6400, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.setFillColor(CGColor(red: 0.13, green: 0.24, blue: 0.21, alpha: 1)); context.fill(CGRect(x: 0,y: 0,width: 1600,height: 1000))
         for i in 0..<15 {
@@ -51,6 +64,10 @@ import Foundation
         let color = [NSColor.systemYellow, NSColor.white, NSColor(srgbRed: 0.9,green: 0.93,blue: 0.8,alpha: 1)][index]
         let symbol = NSImage(systemSymbolName: "bird.fill", accessibilityDescription: nil)!.withSymbolConfiguration(.init(paletteColors: [color]))!
         symbol.draw(in: CGRect(x: 800,y: 350,width: 500,height: 400))
+        if multi {
+            let second = NSImage(systemSymbolName: "bird.fill", accessibilityDescription: nil)!.withSymbolConfiguration(.init(paletteColors: [.white]))!
+            second.draw(in: CGRect(x: 282, y: 420, width: 330, height: 298))
+        }
         ("DEMO · SYNTHETIC IMAGE" as NSString).draw(at: CGPoint(x: 48,y: 45), withAttributes: [.font:NSFont.systemFont(ofSize: 22,weight: .medium), .foregroundColor:NSColor.white.withAlphaComponent(0.65)])
         NSGraphicsContext.restoreGraphicsState()
         return context.makeImage()!
