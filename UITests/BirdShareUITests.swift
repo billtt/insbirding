@@ -16,6 +16,51 @@ final class BirdShareUITests: XCTestCase {
         }
         return app
     }
+    func testCountsAndChecklistAssistant() {
+        let app = launchFixture()
+        app.buttons["summaryDay"].tap()
+        let count = app.buttons["editCount-parus major"]
+        XCTAssertTrue(count.waitForExistence(timeout: 8))
+        if !count.label.contains("估") {
+            count.tap()
+            app.buttons["resetCount"].tap()
+        }
+        XCTAssertTrue(count.label.contains("1 只"))
+        count.tap()
+        app.buttons["增加一只"].tap()
+        app.buttons["增加一只"].tap()
+        attach(app, "observation-count")
+        app.buttons["saveCount"].tap()
+        XCTAssertTrue(count.label.contains("3 只"))
+        app.navigationBars["当日汇总"].buttons["完成"].tap()
+        app.buttons["summaryDay"].tap()
+        XCTAssertTrue(count.waitForExistence(timeout: 8))
+        XCTAssertTrue(count.label.contains("3 只"))
+        attach(app, "count-grid")
+        app.buttons["ebirdChecklist"].tap()
+        let entry = app.buttons["copyEntry-parus major"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        XCTAssertEqual(entry.label, "复制 大山雀")
+        entry.tap()
+        XCTAssertEqual(entry.label, "已复制 大山雀")
+        app.buttons["手机 · 数量 + 鸟名"].tap()
+        XCTAssertEqual(entry.label, "复制 3 大山雀")
+        entry.tap()
+        XCTAssertEqual(entry.label, "已复制 3 大山雀")
+        attach(app, "checklist-assistant")
+        app.buttons["排除白头鹎"].tap()
+        let copy = app.buttons["copyChecklist"]
+        XCTAssertTrue(copy.label.contains("2 种"))
+        copy.tap()
+        XCTAssertTrue(copy.label.contains("已复制"))
+        app.buttons["adjustCount-parus major"].tap()
+        app.buttons["resetCount"].tap()
+        app.navigationBars["eBird 补录"].buttons["完成"].tap()
+        XCTAssertTrue(count.label.contains("估 1 只"))
+        app.buttons["ebirdChecklist"].tap()
+        app.buttons["shareChecklist"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 6))
+    }
     func testEditSpeciesAndMergeWithDailyPick() {
         let app = launchFixture()
         let batch = app.buttons["batch-DEMO_3_1.jpg"]

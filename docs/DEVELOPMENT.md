@@ -204,7 +204,7 @@ DEBUG 参数包括 `--start-receiver`、`--isolated-receiver-test`、`--benchmar
 - 候选按分数降序，显示至累计分数首次达到 95%，保留已选名字；完整 Top-5 仍保存在 JSON 中。分数不是校准概率。
 - 无操作 10 秒后，新批次可自动显示；用户触摸或正在操作时不切换，按选定拍摄日期限制跟随范围。
 - 删除需确认具体批次。确认后批次若又追加照片，需要重新确认；记录写入失败时不删照片文件。
-- 原图在 `Documents/Photos/`，记录在 `Documents/records.json`。汇总手选记录独立保存在 `Documents/SummarySelections/<拍摄日期>.json`，无日期使用 `undated`。汇总选图不写入批次记录。
+- 原图在 `Documents/Photos/`，记录在 `Documents/records.json`。汇总手选记录独立保存在 `Documents/SummarySelections/<拍摄日期>.json`，无日期使用 `undated`。汇总选图和手调数量不写入批次记录。文件中的 `choices` 和 `counts` 按鸟种键区分，旧版直接保存选图字典的文件仍可读取。
 - 拍摄时间、时区及 GPS 来自照片；缺失时留空，不用接收时刻或手机所在地替代。批次数和检测框数不能作为鸟的个体数。
 - JSON 配置可用于后续 RAW 匹配和清单整理，但不是直接可导入 eBird 的模板。RAW 文件匹配须结合文件名与拍摄时间，App 不自动删除 RAW。
 
@@ -234,6 +234,12 @@ DEBUG 参数包括 `--start-receiver`、`--isolated-receiver-test`、`--benchmar
 标题默认从首张带有效 GPS 的所选照片查询拍摄地名（iOS 26+ 使用 MapKit，旧系统使用 Core Location）。地名查询可能联网；不使用设备当前地点替代历史拍摄地，也不上传照片。缺少 GPS 或查询失败时留空，手动编辑／清空后不会被异步结果覆盖。空标题在长图中省略，日期始终保留；缺失日期显示“拍摄日期未记录”。
 
 图片在后台串行解码并生成，保持鸟图比例，限制像素与解码大小以控制内存。极长内容适当缩小，超出可读尺寸则提示分次分享。图片只包含排版像素，不复制原照片的 GPS / EXIF。保存时仅请求相册添加权限。原图、鸟图、汇总默认图和导出长图共用相册写入流程。写入成功后显示约 1.8 秒浮动提示，失败时显示具体原因并保留原始照片和记录。
+
+## eBird 补录
+
+参见[使用说明](EBIRD.md)。`Core/ObservationCounts.swift` 基于汇总纳入的鸟框，按照片 ID 和框位置去重。同种鸟相邻批次按相机拍摄时间分段，间隔超过 5 分钟时新开一段。每段取同框最大数，自动总数为各段之和。未记录拍摄时间的照片不单独成段，整组都没有有效时间时回退到整组的同框最大值。手调总数优先。扩展传输格式为 `InsBirding/eBird-1`，与完整分享 JSON 独立。
+
+运行 `node --test tools/test_ebird_extension.mjs` 验证数据校验、匹配、预览、清单变更和重复执行。只用合成页面和数据测试写入。页面读取和写入入口集中在 `BrowserExtension/checklist.mjs`，网页结构变化时要重新验证物种行、代码和日期。不要保存真实页面、账号或清单 ID 到测试夹具。
 
 ## 网络与后台 / Networking and background execution
 

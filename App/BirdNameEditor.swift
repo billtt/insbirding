@@ -57,7 +57,7 @@ struct BirdNameForm: View {
                 } footer: {
                     if let groupSize, let current {
                         if let mergeTarget {
-                            Text("保存后将「\(current.chineseName)」的 \(groupSize) 张鸟图合并到「\(mergeTarget.chineseName)」，并按清晰度和像素重新排序。")
+                            Text("将「\(current.chineseName)」的 \(groupSize) 张鸟图合并到「\(mergeTarget.chineseName)」。自动数量会重新估算，手调数量保留较大值，请核对。")
                         } else {
                             Text("将修改「\(current.chineseName)」下的 \(groupSize) 张鸟图。改为当天已有鸟名会自动合并。")
                         }

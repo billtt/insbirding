@@ -12,13 +12,13 @@ struct BirdShareSession: Identifiable, Sendable {
         folder.deletingLastPathComponent().appendingPathComponent("SummarySelections", isDirectory: true)
             .appendingPathComponent(dayID + ".json")
     }
-    func loadChoices() throws -> [String: SummaryChoice] {
-        guard FileManager.default.fileExists(atPath: choicesURL.path) else { return [:] }
-        return try JSONDecoder().decode([String: SummaryChoice].self, from: Data(contentsOf: choicesURL))
+    func loadSelections() throws -> DailySelections {
+        guard FileManager.default.fileExists(atPath: choicesURL.path) else { return DailySelections() }
+        return try JSONDecoder().decode(DailySelections.self, from: Data(contentsOf: choicesURL))
     }
-    func saveChoices(_ choices: [String: SummaryChoice]) throws {
+    func saveSelections(_ selections: DailySelections) throws {
         try FileManager.default.createDirectory(at: choicesURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(choices).write(to: choicesURL, options: .atomic)
+        try JSONEncoder().encode(selections).write(to: choicesURL, options: .atomic)
     }
 }
 
@@ -34,7 +34,10 @@ struct DaySummaryView: View {
     @State private var result: SummaryScoring.Result?
     @State private var processed = 0
     @State private var total = 0
-    @State private var choices: [String: SummaryChoice] = [:]
+    @State private var selections = DailySelections()
+    @State private var editingCount: SpeciesSummary?
+    @State private var showChecklist = false
+    private var choices: [String: SummaryChoice] { selections.choices }
     @State private var export = false
     @State private var error: String?
 
@@ -64,13 +67,13 @@ struct DaySummaryView: View {
             .navigationTitle("当日汇总").navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: String.self) { key in
                 if let summary = result?.summary, let group = summary.groups.first(where: { $0.id == key }) {
-                    SpeciesPhotosView(group: group, folder: session.folder, choices: $choices, save: session.saveChoices,
+                    SpeciesPhotosView(group: group, folder: session.folder, selections: $selections, save: session.saveSelections,
                                       names: summary.groups.compactMap(\.best.item.species)) { name in
                         guard name.id.lowercased() != group.id else { return }
                         let updated = try store.renameSummaryGroup(group, to: name, session: session,
-                                                                   summary: summary, choices: choices)
+                                                                   summary: summary, selections: selections)
                         session = updated.session
-                        choices = updated.choices
+                        selections = updated.selections
                         path = []
                         regroup()
                     }
@@ -86,10 +89,17 @@ struct DaySummaryView: View {
             .sheet(isPresented: $export) {
                 BirdShareView(session: session, groups: result?.summary.groups ?? [], choices: choices)
             }
+            .sheet(item: $editingCount) { group in
+                ObservationCountEditor(group: group, selections: $selections, save: session.saveSelections)
+            }
+            .sheet(isPresented: $showChecklist) {
+                ChecklistAssistant(date: session.date, groups: result?.summary.groups ?? [],
+                                   selections: $selections, save: session.saveSelections)
+            }
             .task {
                 guard result == nil else { return }
                 do {
-                    choices = try session.loadChoices()
+                    selections = try session.loadSelections()
                     let ranked = try await SummaryScoring.shared.rank(session: session, choices: choices) { done, count in
                         await MainActor.run { processed = done; total = count }
                     }
@@ -111,8 +121,14 @@ struct DaySummaryView: View {
         ScrollView {
             HStack {
                 Text(session.date ?? "未记录日期")
+                Text("· \(result.summary.groups.count) 种鸟").fontWeight(.semibold)
                 Spacer()
-                Text("\(result.summary.groups.count) 种鸟").fontWeight(.semibold)
+                if !result.summary.groups.isEmpty {
+                    Button { showChecklist = true } label: {
+                        Label("eBird 补录", systemImage: "checklist").fontWeight(.semibold)
+                            .foregroundStyle(.teal).frame(minHeight: 44).contentShape(Rectangle())
+                    }.accessibilityIdentifier("ebirdChecklist")
+                }
             }.font(.subheadline).foregroundStyle(.secondary).padding(.horizontal, 4)
             if !result.summary.pending.isEmpty {
                 NavigationLink {
@@ -139,26 +155,37 @@ struct DaySummaryView: View {
                     let selected = group.selected(choice)
                     let url = session.folder.appendingPathComponent(selected.item.photo.localFile)
                     let better = group.betterPhotos(than: choice)
-                    NavigationLink(value: group.id) {
-                        VStack(alignment: .leading, spacing: 7) {
-                            SummaryCrop(url: url, box: selected.id.box)
-                                .overlay(alignment: .topLeading) {
-                                    if !better.isEmpty {
-                                        Label("有更优新图", systemImage: "sparkles")
-                                            .font(.caption.bold()).padding(6).foregroundStyle(.white)
-                                            .background(.teal, in: Capsule()).padding(6)
+                    VStack(spacing: 0) {
+                        NavigationLink(value: group.id) {
+                            VStack(alignment: .leading, spacing: 7) {
+                                SummaryCrop(url: url, box: selected.id.box)
+                                    .overlay(alignment: .topLeading) {
+                                        if !better.isEmpty {
+                                            Label("有更优新图", systemImage: "sparkles")
+                                                .font(.caption.bold()).padding(6).foregroundStyle(.white)
+                                                .background(.teal, in: Capsule()).padding(6)
+                                        }
                                     }
-                                }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(selected.item.name).font(.headline).lineLimit(1).minimumScaleFactor(0.68)
-                                Text("\(group.ranked.count) 张" + (selected.id == choice?.target ? " · 手选" : ""))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }.padding(.leading, 3).padding(.trailing, 44).frame(minHeight: 44)
-                        }.contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityIdentifier("summarySpecies-" + group.id)
-                        .overlay(alignment: .bottomTrailing) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(selected.item.name).font(.headline).lineLimit(1).minimumScaleFactor(0.68)
+                                    Text("\(group.ranked.count) 张" + (selected.id == choice?.target ? " · 手选" : ""))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }.padding(.leading, 3).frame(maxWidth: .infinity, alignment: .leading)
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain).accessibilityIdentifier("summarySpecies-" + group.id)
+                        HStack(spacing: 4) {
+                            Button { editingCount = group } label: {
+                                HStack(spacing: 4) {
+                                    Text((selections.counts[group.id] == nil ? "估 " : "") + "\(selections.count(for: group)) 只")
+                                        .font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                                    Image(systemName: "pencil").font(.caption)
+                                }.frame(maxWidth: .infinity, minHeight: 34)
+                                    .background(.teal.opacity(0.10), in: Capsule())
+                                    .frame(minHeight: 44).contentShape(Rectangle())
+                            }.accessibilityIdentifier("editCount-" + group.id)
                             SaveBirdPhotoButton(url: url, box: selected.id.box, overlayStyle: false, accessibilityID: "saveSummary-" + group.id)
                         }
+                    }
                         .padding(8).background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
                 }
             }
@@ -229,8 +256,8 @@ private struct PendingSpeciesView: View {
 private struct SpeciesPhotosView: View {
     let group: SpeciesSummary
     let folder: URL
-    @Binding var choices: [String: SummaryChoice]
-    let save: ([String: SummaryChoice]) throws -> Void
+    @Binding var selections: DailySelections
+    let save: (DailySelections) throws -> Void
     let names: [Candidate]
     let rename: (Candidate) throws -> Void
     @State private var editing = false
@@ -238,7 +265,7 @@ private struct SpeciesPhotosView: View {
     @State private var notice: String?
 
     var body: some View {
-        let choice = choices[group.id]
+        let choice = selections.choices[group.id]
         let current = group.selected(choice)
         let better = group.betterPhotos(than: choice)
         ScrollView {
@@ -306,11 +333,11 @@ private struct SpeciesPhotosView: View {
     }
 
     private func choose(_ target: BirdTarget?) {
-        var next = choices
-        next[group.id] = target.flatMap(group.choice)
+        var next = selections
+        next.choices[group.id] = target.flatMap(group.choice)
         do {
             try save(next)
-            choices = next
+            selections = next
         } catch { notice = error.localizedDescription }
     }
 }

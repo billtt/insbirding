@@ -34,6 +34,8 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **导入与保存**支持从系统相册导入或直接拍照。点鸟框外的全图或点放大图可全屏缩放、拖动，分别保存原图或鸟图至相册。保存成功时顶部短暂显示“已保存到相册”，无需点按。
 - **当日汇总**按拍摄日期和鸟种双列展示，结合鸟框像素、检测分数、鸟种分数、清晰度和同批多张照片的结果筛选。证据不足的候选鸟名可在“待核对”中点回原图确认或更正。点鸟种可查看按鸟框像素和估算清晰度排序的鸟图，手选默认图或恢复自动选择。手选后有更好的新图时会提示。每种鸟的默认图可单独保存。
 - **修改鸟名**时，点汇总中某个鸟种，再点鸟名右侧的铅笔。可以手输新名字，或直接选当天已有鸟种。保存后会更新这组鸟图和主界面批次名。同名鸟种自动合并，优先保留目标鸟种的手选图。
+- **观察数量**按同种鸟的拍摄时段估算。相邻批次间隔超过 5 分钟就另起一段，每段取最大同框数量，各段相加得到总数。点数量可以手调或恢复自动估算。
+- **补录 eBird** 时，进入当日汇总右上角的「eBird 补录」，逐种复制或把同一次观鸟的记录交给 [Chrome / Edge 扩展](docs/EBIRD.md)。扩展只填原清单中的空白数量，保存由你确认。
 - **导出**在汇总中勾选鸟种，使用各自的默认图制作列表或双列长图。也可导出 JSON，包含选图、代表文件名、拍摄时间、地点和相关批次的记录，便于筛选 RAW。
 
 ### 使用流程
@@ -47,7 +49,7 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - 项目正在开发中；首次启动可从本项目 GitHub Releases 下载并安装约 1.31 GB 模型，之后即可离线识别。照片接收与识别期间请保持 App 在前台，锁屏后无法保证持续接收。
 - 候选分数表示模型的相对判断，不是经过校准的识别准确率。小鸟、遮挡和相似鸟种仍可能漏检或误识别，需要人工核对。
 - 自动分批依赖相机元数据，目前主要验证了 Sony α7 V。个人热点适配仍需完成相机端到端验证。
-- 时间和地点取自照片元数据，缺失时留空；当前不记录手机轨迹。导出不包含照片文件，也暂不提供直接上传 eBird 或可直接导入 eBird 的清单。
+- 时间和地点取自照片元数据，缺失时留空；当前不记录手机轨迹。补录文件供浏览器扩展使用，网页最终保存由用户确认。
 
 ## English
 
@@ -62,6 +64,7 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **Field-friendly review**: layouts for portrait iPhone and landscape iPad, date filtering, full-screen zoom, automatic following of new batches when idle, and batch deletion with confirmation.
 - **Import and save** photos from the camera or Photos. Tap outside a bird box to zoom and pan the full photo. Save either the original or a bird crop.
 - **Daily summary** groups identified crops by species in two columns. Candidates with weak support are held for review. Tap a flagged crop to check it in the original frame. Accepted crops are ranked by original pixel area and estimated sharpness. Save a crop, pin your choice or return to automatic selection. A badge flags better new shots while preserving pinned choices.
+- **Observation counts and eBird** use the sum of the peak counts per species across periods separated by gaps of more than five minutes. Adjust totals manually or copy the selected species to the [Chrome / Edge helper](docs/EBIRD.md). Review the proposed additions and save your existing checklist on eBird.
 - **Export** selected species from the summary as a list or two-column image. JSON includes the same picks and source batch records for later RAW selection.
 
 ### Workflow
@@ -75,7 +78,7 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - This app is under development. On first launch, download and install approximately 1.31 GB of models from this project’s GitHub Releases, then identify birds offline. Keep the app in the foreground while receiving and identifying photos. Continuous reception while locked is not guaranteed.
 - Candidate scores are relative model scores, not calibrated accuracy estimates. Small, obscured or similar-looking birds may be missed or misidentified; review the results.
 - Automatic burst grouping depends on camera metadata and has primarily been validated with the Sony α7 V. Camera-to-iPhone Personal Hotspot validation is still pending.
-- Time and location come from photo metadata and remain empty when absent; phone location tracking is not implemented. Exports contain records rather than image files. Direct eBird upload and import-ready eBird checklists are not yet available.
+- Time and location come from photo metadata and remain empty when absent; phone location tracking is not implemented. The eBird helper uses its own minimal JSON file. It leaves the final save to you.
 
 ---
 

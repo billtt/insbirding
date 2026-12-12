@@ -1,0 +1,34 @@
+:root { color-scheme: light; font: 14px/1.5 system-ui, sans-serif; color: #162d30; background: #f5f9f8 }
+* { box-sizing: border-box }
+body { margin: 0; width: 410px }
+header, .line, label, .row { display: flex; align-items: center; gap: 10px }
+header { padding: 14px 18px; background: #fff; border-bottom: 1px solid #dfe9e8 }
+header strong { color: #006f65; font-size: 16px }
+header span { font-weight: 600; border-left: 1px solid #cededb; padding-left: 10px }
+header button, #controls button { margin-left: auto; background: none; padding: 4px }
+section { padding: 14px 18px }
+h1 { font-size: 18px; margin: 0 0 6px }
+ol { padding-left: 21px; margin: 12px 0 18px }
+li { margin-bottom: 6px }
+p { margin: 4px 0 10px }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 14px; color: #006a61; background: #dff1ed; cursor: pointer }
+button:disabled { opacity: .45; cursor: default }
+button:not(:disabled):hover { filter: brightness(.92) }
+textarea { width: 100%; height: 88px; padding: 10px; border: 1px solid #aac4c0; border-radius: 12px; resize: none; margin-bottom: 9px }
+:focus-visible { outline: 2px solid #018776; outline-offset: 2px }
+input[type=checkbox] { margin: 0; width: 17px; height: 17px; accent-color: #007568; flex: none }
+.primary { background: #007568; color: white; flex: 1 }
+.note, small, #controls { color: #536766; font-size: 12px }
+.note { margin: 10px 0 0 }
+#rows { max-height: 248px; overflow: auto; background: white; border-radius: 12px; border: 1px solid #dfe9e8; margin: 6px 0 12px }
+.row { padding: 9px 10px; overflow-wrap: anywhere }
+.row + .row { border-top: 1px solid #edf2f1 }
+.row span { flex: 1 }
+.row small { display: block }
+.row b { white-space: nowrap }
+.review { color: #8d4f09 }
+#fill { width: 100%; margin-top: 10px }
+#result:not(:empty), #error:not(:empty) { padding: 10px 14px; border-radius: 10px; font-weight: 500 }
+#result:not(:empty) { background: #dff1ed; color: #005749 }
+#error:not(:empty) { background: #fff0de; color: #793e00; margin: 0 18px 16px }
+p:empty, [hidden] { display: none !important }

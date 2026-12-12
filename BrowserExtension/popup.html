@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <title>InsBirding · eBird 补录</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.mjs"></script>
+</head>
+<body>
+  <header><strong>InsBirding</strong><span>eBird 补录</span><button id="back" hidden>重新粘贴</button></header>
+  <section id="start">
+    <h1>补齐一张已有清单</h1>
+    <ol>
+      <li>在 eBird 清单中点 <b>Edit Species</b>，显示所有鸟种。</li>
+      <li>在 InsBirding 的「当日汇总」打开「eBird 补录」，只勾选本次观鸟的鸟种。</li>
+      <li>点「复制给电脑扩展」粘贴到下方，或打开补录文件。</li>
+    </ol>
+    <textarea id="source" aria-label="补录数据" placeholder="在这里粘贴整批数据" spellcheck="false" autocomplete="off"></textarea>
+    <div class="line">
+      <button id="open">打开补录文件</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="preview" class="primary">匹配并预览</button>
+    </div>
+    <p class="note">在本机处理，无需 API 密钥。预览不会改动网页。</p>
+  </section>
+  <section id="review" hidden>
+    <h1 id="day"></h1>
+    <p id="summary"></p>
+    <div class="line" id="controls"><span>仅勾选确认要补录的鸟种</span><button id="select">全选代码匹配</button></div>
+    <div id="rows"></div>
+    <div id="confirm">
+      <label><input id="check" type="checkbox">已核对日期、地点、时段、鸟种和观察数量</label>
+      <button id="fill" class="primary" disabled>填写空白项</button>
+      <p class="note">已有记录会保留。核对后请自行在 eBird 点击 Save。</p>
+    </div>
+    <p id="result" role="status"></p>
+  </section>
+  <p id="error" role="alert"></p>
+</body>
+</html>

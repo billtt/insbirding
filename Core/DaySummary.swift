@@ -46,6 +46,7 @@ public struct SpeciesSummary: Identifiable, Sendable {
     public let id: String
     public let ranked: [RankedBird]
     public let best: RankedBird
+    public let estimate: ObservationEstimate
 
     public func selected(_ choice: SummaryChoice?) -> RankedBird {
         guard let choice else { return best }
@@ -136,6 +137,6 @@ public struct DaySummary: Sendable {
             if $0.quality.score != $1.quality.score { return $0.quality.score > $1.quality.score }
             return $0.item.photo.sortKey < $1.item.photo.sortKey
         }), let first = ranked.first else { return nil }
-        return SpeciesSummary(id: id, ranked: ranked, best: first)
+        return SpeciesSummary(id: id, ranked: ranked, best: first, estimate: ObservationEstimate(ranked))
     }
 }

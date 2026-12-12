@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0E5DD72C08CE690306230C54 /* BirdNameEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C172A22B092487F000AB4C70 /* BirdNameEditor.swift */; };
+		0FC8A1B514C11F27881E2E2B /* ChecklistAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFF13216C616BF4E57775BE /* ChecklistAssistant.swift */; };
 		1E67C54A70D98AED44F7B720 /* SummaryScoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */; };
 		201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */; };
 		246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */; };
@@ -84,6 +85,7 @@
 		C56615ACF87EEE81F68B1E7F /* insbirding */ = {isa = PBXFileReference; lastKnownFileType = folder; name = insbirding; path = .; sourceTree = SOURCE_ROOT; };
 		CA46092A5348358CC66B505D /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
 		F6D223FE67406E42C40FEC06 /* ModelInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelInstaller.swift; sourceTree = "<group>"; };
+		FAFF13216C616BF4E57775BE /* ChecklistAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistAssistant.swift; sourceTree = "<group>"; };
 		FF1DD43AF42795D5F5E1FF12 /* BirdShareRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdShareRendererTests.swift; sourceTree = "<group>"; };
 		FF93CFD6E3974E586B954465 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -136,6 +138,7 @@
 				C172A22B092487F000AB4C70 /* BirdNameEditor.swift */,
 				0ACF4317B459E2FDF1369BBD /* BirdShareRenderer.swift */,
 				5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */,
+				FAFF13216C616BF4E57775BE /* ChecklistAssistant.swift */,
 				829ECE7F1C332A90F59792AD /* DaySummaryView.swift */,
 				6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */,
 				22EDD6571BD905946D9A2F68 /* Info.plist */,
@@ -316,6 +319,7 @@
 				0E5DD72C08CE690306230C54 /* BirdNameEditor.swift in Sources */,
 				F79E17207077FE2CD5C5AC02 /* BirdShareRenderer.swift in Sources */,
 				201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */,
+				0FC8A1B514C11F27881E2E2B /* ChecklistAssistant.swift in Sources */,
 				666E081642C85F7EE6CA81F7 /* DaySummaryView.swift in Sources */,
 				58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */,
 				246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */,

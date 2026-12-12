@@ -146,8 +146,8 @@ import InsBirdingCore
         persist()
     }
     func renameSummaryGroup(_ group: SpeciesSummary, to name: Candidate, session: BirdShareSession,
-                            summary: DaySummary, choices: [String: SummaryChoice]) throws
-        -> (session: BirdShareSession, choices: [String: SummaryChoice]) {
+                            summary: DaySummary, selections: DailySelections) throws
+        -> (session: BirdShareSession, selections: DailySelections) {
         guard storageHealthy, session.folder == folder,
               !name.chineseName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw PhotoLibraryAccess.failure("记录不可用或鸟名为空，未修改。")
@@ -158,19 +158,19 @@ import InsBirdingCore
               let live = group.correcting(to: name, on: session.date, in: batches) else {
             throw PhotoLibraryAccess.failure("照片、鸟框或鸟名已有变化，请重新打开当日汇总。")
         }
-        let picks = summary.choicesAfterRenaming(group, to: name, choices: choices)
+        let updatedSelections = selections.renaming(group, to: name, in: summary)
         let data = try JSONEncoder().encode(live)
-        if picks != choices { try session.saveChoices(picks) }
+        if updatedSelections != selections { try session.saveSelections(updatedSelections) }
         do {
             try data.write(to: index, options: .atomic)
         } catch {
-            if picks != choices { try session.saveChoices(choices) }
+            if updatedSelections != selections { try session.saveSelections(selections) }
             throw error
         }
         batches = live
         var updated = session
         updated.batches = snapshot
-        return (updated, picks)
+        return (updated, updatedSelections)
     }
     func confirmPhoto() {
         guard let i=batches.firstIndex(where:{$0.id==selectedBatch}),let photo=currentPhoto else { return }

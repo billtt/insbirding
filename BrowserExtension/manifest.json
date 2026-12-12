@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "InsBirding · eBird 补录",
+  "version": "1.0.0",
+  "description": "核对 InsBirding 当日鸟种和数量，只填写 eBird 清单的空白数量。由你检查并保存。",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "InsBirding · eBird 补录",
+    "default_popup": "popup.html"
+  }
+}

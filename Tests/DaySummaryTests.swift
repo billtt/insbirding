@@ -25,6 +25,101 @@ final class DaySummaryTests: XCTestCase {
         DaySummary(batches: batches, date: day, qualities: measurements).groups
     }
 
+    func testCountSumsPeriodPeaksWithoutAddingRepeatedFrames() throws {
+        func shot(_ time: String, _ names: [String]) -> BirdPhoto {
+            var record = photo("synthetic-" + time, species: names, pixels: 350)
+            record.result?.capturedAt = day + "T" + time
+            return record
+        }
+        let first = shot("08:00:00", ["A", "A"])
+        let repeatShot = shot("08:00:01", ["A", "A"])
+        let mixed = shot("08:05:01", ["A", "B"])
+        let last = shot("08:10:01.12", ["A"])
+        let unknown = shot("25:00:00", ["A"])
+        let tiny = photo("ignored", species: ["A"], pixels: 30)
+        let bursts = [BirdBatch(photos: [first, repeatShot]), BirdBatch(photos: [mixed]),
+                      BirdBatch(photos: [last]), BirdBatch(photos: [unknown, tiny])]
+        let summary = DaySummary(batches: bursts, date: day, qualities: measurements)
+        let a = try XCTUnwrap(summary.groups.first { $0.id == "a" })
+        XCTAssertEqual(a.estimate.simultaneous, 2)
+        XCTAssertEqual(a.estimate.periods.map(\.peak), [2, 1])
+        XCTAssertEqual(a.estimate.total, 3)
+        var selections = DailySelections()
+        XCTAssertEqual(selections.count(for: a), 3)
+        let draft = ChecklistDraft(date: day, groups: [a], selections: selections)
+        XCTAssertEqual(draft.entries.first?.quickEntry(withCount: true), "3 A")
+        XCTAssertEqual(draft.entries.first?.count, 3)
+        XCTAssertEqual(draft.entries.first?.estimated, true)
+        selections.counts[a.id] = 2
+        XCTAssertEqual(ChecklistDraft.Entry(group: a, selections: selections).count, 2)
+        selections.counts[a.id] = nil
+        XCTAssertEqual(selections.count(for: a), 3)
+        XCTAssertEqual(a.estimate.periods.map(\.timeRange), ["08:00 – 08:05", "08:10"])
+        XCTAssertEqual(a.estimate.missingTimes, 1)
+        XCTAssertEqual(summary.groups.last?.estimate.simultaneous, 1)
+        XCTAssertEqual(groups([BirdBatch(photos: [first, last])])[0].estimate.periods.count, 1)
+        let noClock = shot("unknown", ["A", "A"])
+        let untimed = try XCTUnwrap(groups([BirdBatch(photos: [unknown, noClock])]).first)
+        XCTAssertTrue(untimed.estimate.periods.isEmpty)
+        XCTAssertEqual(untimed.estimate.total, 2)
+    }
+
+    func testOnlyGapsLongerThanFiveMinutesStartNewPeriods() throws {
+        func batch(_ time: String) -> BirdBatch {
+            var shot = photo(time, species: ["A"], pixels: 240)
+            shot.result?.capturedAt = day + "T" + time
+            return BirdBatch(photos: [shot])
+        }
+        let first = batch("08:00:00.500")
+        for (time, count) in [("08:04:59", 1), ("08:05:00.499", 1), ("08:05:00.500", 1),
+                              ("08:05:00.501", 2), ("08:05:01", 2)] {
+            let group = try XCTUnwrap(groups([batch(time), first]).first)
+            XCTAssertEqual(group.estimate.periods.count, count, time)
+            XCTAssertEqual(group.estimate.simultaneous, 1)
+            XCTAssertEqual(DailySelections().count(for: group), count, time)
+        }
+    }
+
+    func testDailyCountsSurvivePicksRenamingAndMerging() throws {
+        let photo = photo("flock", species: ["A", "B"], pixels: 360)
+        let batches = [BirdBatch(photos: [photo])]
+        let summary = DaySummary(batches: batches, date: day, qualities: measurements)
+        let a = try XCTUnwrap(summary.groups.first)
+        let legacy = [a.id: try XCTUnwrap(a.choice(for: a.best.id))]
+        var state = try JSONDecoder().decode(DailySelections.self, from: JSONEncoder().encode(legacy))
+        XCTAssertEqual(state.choices, legacy)
+        XCTAssertEqual(state.count(for: a), 1)
+        state.counts = ["a": 5, "b": 3]
+        state.choices = [:]
+        XCTAssertEqual(try JSONDecoder().decode(DailySelections.self, from: JSONEncoder().encode(state)), state)
+        let b = Candidate("B", score: 0)
+        let combined = state.renaming(a, to: b, in: summary)
+        XCTAssertEqual(combined.counts, ["b": 5])
+        let corrected = try XCTUnwrap(a.correcting(to: b, on: day, in: batches))
+        let merged = try XCTUnwrap(groups(corrected).first)
+        XCTAssertEqual(merged.estimate.simultaneous, 2)
+        XCTAssertEqual(combined.count(for: merged), 5)
+        XCTAssertEqual(state.renaming(a, to: Candidate("C", score: 0), in: summary).counts, ["c": 5, "b": 3])
+    }
+
+    func testChecklistClipboardOnlyIncludesChosenNamesDateAndCounts() throws {
+        var photo = photo("no-filename-in-clipboard", species: ["A", "B"], pixels: 360)
+        photo.result?.latitude = 12.34
+        photo.result?.birds?[0].candidates[0].ebirdCode = "sample1"
+        let a = try XCTUnwrap(groups([BirdBatch(photos: [photo])]).first)
+        let draft = ChecklistDraft(date: day, groups: [a], selections: DailySelections(counts: ["a": 7]))
+        let item = try XCTUnwrap(draft.entries.first)
+        XCTAssertFalse(item.estimated)
+        XCTAssertEqual(item.quickEntry(withCount: true), "7 A")
+        XCTAssertEqual(item.quickEntry(withCount: false), "A")
+        let text = try draft.text()
+        XCTAssertTrue(text.contains("sample1"))
+        XCTAssertFalse(text.contains("12.34"))
+        XCTAssertFalse(text.contains(photo.filename))
+        XCTAssertFalse(text.contains(photo.id.uuidString))
+        XCTAssertFalse(text.contains("\"B\""))
+    }
+
     func testEveryBoxAndFrameWithKnownSpeciesOnSelectedDateOnly() throws {
         let first = photo("A", species: ["A", "B"], pixels: 360)
         let second = photo("B", species: ["A"], pixels: 480)
