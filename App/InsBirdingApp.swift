@@ -32,7 +32,7 @@ struct MainView: View {
     @State private var importNotice:String?
     @State private var merging=false
     @State private var deleting:BirdBatch?
-    @State private var share: ShareItems?
+    @State private var share: BirdShareSession?
     @State private var zoom: BirdZoomTarget?
     var body: some View {
         GeometryReader { geometry in
@@ -115,7 +115,7 @@ struct MainView: View {
         .onChange(of:store.receiving) { _, receiving in UIApplication.shared.isIdleTimerDisabled=receiving || modelSetup.busy || store.localBenchmarkRunning }
         .sheet(isPresented:$modelSetup.showSetup) { ModelSetupView().environmentObject(store).environmentObject(modelSetup) }
         .sheet(isPresented:$settings) { SettingsView().environmentObject(store).environmentObject(modelSetup) }
-        .sheet(item:$share) { ShareView(items:$0.urls) }
+        .sheet(item:$share) { BirdShareView(session:$0) }
         .fullScreenCover(item:$zoom) { BirdFullScreenView(url:$0.url,box:$0.box) }
         .sheet(isPresented:$photoPicker) {
             PhotoLibraryPicker { results in
@@ -181,10 +181,9 @@ struct MainView: View {
     }
     @ViewBuilder private var photoActions:some View {
             Button {
-                do { share = ShareItems(urls: try store.exportFiles()) }
-                catch { store.message = error.localizedDescription }
+                share = BirdShareSession(date: store.selectedDateKey, batches: store.visibleBatches, folder: store.folder)
             } label: { Image(systemName: "square.and.arrow.up") }
-                .disabled(store.visibleBatches.isEmpty).accessibilityLabel("导出当日记录")
+                .disabled(store.visibleBatches.isEmpty).accessibilityLabel("分享当日记录").accessibilityIdentifier("shareDay")
             Menu {
                 Button { photoPicker=true } label: { Label("从相册选择",systemImage:"photo.on.rectangle") }
                 Button { Task {

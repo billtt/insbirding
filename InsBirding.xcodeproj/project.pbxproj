@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */; };
 		246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */; };
 		3054E1E4E9B7D74734DCB6F4 /* ModelSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214567FAC579529D1A1704DD /* ModelSetupView.swift */; };
 		3189B6CB5C033E6F6286FDB5 /* PhotoIOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */; };
@@ -24,8 +25,11 @@
 		CC60ABA4C52330C8E54B9D54 /* BatchEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1574A6B5204479B778FF0D09 /* BatchEditingTests.swift */; };
 		D06FEB10738D1E44D85C2814 /* InteractionMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062E2669948B474CF6FCF295 /* InteractionMonitor.swift */; };
 		D3F5CF8C0F1B1DFA9A756373 /* PhotoLibraryAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */; };
+		D7D212D1DD93688E5AFBB145 /* BirdShareRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF1DD43AF42795D5F5E1FF12 /* BirdShareRendererTests.swift */; };
+		E60A50D2DA0CA8B9EC0FF60B /* BirdShareUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18BF0CDB802D3FDC88B88B7D /* BirdShareUITests.swift */; };
 		F16D9921363E38EF541CC4EC /* ModelInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D223FE67406E42C40FEC06 /* ModelInstaller.swift */; };
 		F630F7094D4EEA7F38FDEC5E /* ModelDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF2AF61319299EF0D075DD0 /* ModelDownload.swift */; };
+		F79E17207077FE2CD5C5AC02 /* BirdShareRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACF4317B459E2FDF1369BBD /* BirdShareRenderer.swift */; };
 		F9C7E9983FE66FCF8AA6979A /* LocalPhotoProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */; };
 		FDEBC8828B52335FFD4FF0EA /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF93CFD6E3974E586B954465 /* Store.swift */; };
 /* End PBXBuildFile section */
@@ -49,9 +53,11 @@
 
 /* Begin PBXFileReference section */
 		062E2669948B474CF6FCF295 /* InteractionMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionMonitor.swift; sourceTree = "<group>"; };
+		0ACF4317B459E2FDF1369BBD /* BirdShareRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdShareRenderer.swift; sourceTree = "<group>"; };
 		0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoIOTests.swift; sourceTree = "<group>"; };
 		0CBDE71325881375440C1757 /* ModelInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelInstallerTests.swift; sourceTree = "<group>"; };
 		1574A6B5204479B778FF0D09 /* BatchEditingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchEditingTests.swift; sourceTree = "<group>"; };
+		18BF0CDB802D3FDC88B88B7D /* BirdShareUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdShareUITests.swift; sourceTree = "<group>"; };
 		19CCA2FB23C619D61703D1B8 /* InsBirding.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = InsBirding.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1AF2AF61319299EF0D075DD0 /* ModelDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownload.swift; sourceTree = "<group>"; };
 		214567FAC579529D1A1704DD /* ModelSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSetupView.swift; sourceTree = "<group>"; };
@@ -60,6 +66,7 @@
 		30330C6379009BB74C0594A0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsBirdingApp.swift; sourceTree = "<group>"; };
 		555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPhotoProcessing.swift; sourceTree = "<group>"; };
+		5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdShareView.swift; sourceTree = "<group>"; };
 		6252DA98865F41EA4F8E0341 /* OfflineModels */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OfflineModels; path = App/Resources/OfflineModels; sourceTree = SOURCE_ROOT; };
 		6A56BE768D3FB345AA42D8EF /* InsBirdingAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsBirdingAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FTPReceiver.swift; sourceTree = "<group>"; };
@@ -71,6 +78,7 @@
 		C56615ACF87EEE81F68B1E7F /* insbirding */ = {isa = PBXFileReference; lastKnownFileType = folder; name = insbirding; path = .; sourceTree = SOURCE_ROOT; };
 		CA46092A5348358CC66B505D /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
 		F6D223FE67406E42C40FEC06 /* ModelInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelInstaller.swift; sourceTree = "<group>"; };
+		FF1DD43AF42795D5F5E1FF12 /* BirdShareRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdShareRendererTests.swift; sourceTree = "<group>"; };
 		FF93CFD6E3974E586B954465 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -98,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				1574A6B5204479B778FF0D09 /* BatchEditingTests.swift */,
+				FF1DD43AF42795D5F5E1FF12 /* BirdShareRendererTests.swift */,
 				0CBDE71325881375440C1757 /* ModelInstallerTests.swift */,
 				0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */,
 			);
@@ -107,6 +116,7 @@
 		1D2A609F9565684B41A95C10 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				18BF0CDB802D3FDC88B88B7D /* BirdShareUITests.swift */,
 				B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */,
 				8171364E2DC6B1041144C601 /* ModelSetupUITests.swift */,
 			);
@@ -117,6 +127,8 @@
 			isa = PBXGroup;
 			children = (
 				30330C6379009BB74C0594A0 /* Assets.xcassets */,
+				0ACF4317B459E2FDF1369BBD /* BirdShareRenderer.swift */,
+				5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */,
 				6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */,
 				22EDD6571BD905946D9A2F68 /* Info.plist */,
 				412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */,
@@ -292,6 +304,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F79E17207077FE2CD5C5AC02 /* BirdShareRenderer.swift in Sources */,
+				201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */,
 				58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */,
 				246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */,
 				D06FEB10738D1E44D85C2814 /* InteractionMonitor.swift in Sources */,
@@ -311,6 +325,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CC60ABA4C52330C8E54B9D54 /* BatchEditingTests.swift in Sources */,
+				D7D212D1DD93688E5AFBB145 /* BirdShareRendererTests.swift in Sources */,
 				C7588692B6318A34A00FC52D /* ModelInstallerTests.swift in Sources */,
 				3189B6CB5C033E6F6286FDB5 /* PhotoIOTests.swift in Sources */,
 			);
@@ -320,6 +335,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E60A50D2DA0CA8B9EC0FF60B /* BirdShareUITests.swift in Sources */,
 				C37960E1BCDB95FCBF330F40 /* InsBirdingUITests.swift in Sources */,
 				9B5450F32EEB76CE552DF290 /* ModelSetupUITests.swift in Sources */,
 			);
@@ -416,7 +432,7 @@
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "拍摄鸟类照片并在本机识别。";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "接收同一 Wi-Fi 中相机传来的照片，并在本机识别鸟类。";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将当前放大的鸟图保存到系统相册。";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将鸟图和观鸟分享长图保存到系统相册。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -445,7 +461,7 @@
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "拍摄鸟类照片并在本机识别。";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "接收同一 Wi-Fi 中相机传来的照片，并在本机识别鸟类。";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将当前放大的鸟图保存到系统相册。";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将鸟图和观鸟分享长图保存到系统相册。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

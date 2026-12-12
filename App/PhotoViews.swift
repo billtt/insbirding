@@ -121,6 +121,20 @@ struct BirdImageView: View {
         }
         .padding(8)
     }
+    private func birdSelector(_ bird: RecognizedBird, index: Int, width: CGFloat, height: CGFloat) -> some View {
+        let selected = bird.id == selectedBirdID
+        let x = min(width - 11, max(11, CGFloat(bird.box.x) * width + 11))
+        let y = min(height - 11, max(11, CGFloat(bird.box.y) * height + 11))
+        return Button { selectBird(bird.id) } label: {
+            Text("\(index + 1)").font(.caption2.bold()).foregroundStyle(selected ? Color.black : Color.yellow)
+                .frame(width: 22, height: 22)
+                .background(selected ? Color.yellow : Color.black.opacity(0.75), in: Circle())
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain).position(x: x, y: y)
+            .accessibilityLabel("鸟框 \(index + 1)：" + (bird.candidates.first?.chineseName ?? "待识别"))
+            .accessibilityValue(selected ? "已选中" : "未选中")
+            .accessibilityIdentifier("bird-box-" + bird.id)
+    }
     private var fullImage: some View {
         GeometryReader { geometry in
             LoadedPhoto(request: PhotoRequest(url: url, box: nil, maxPixels: 2048)) { image in
@@ -136,16 +150,7 @@ struct BirdImageView: View {
                     }
                     if birds.count > 1 {
                         ForEach(Array(birds.enumerated()), id: \.element.id) { index, bird in
-                            Button { selectBird(bird.id) } label: {
-                                Text("\(index + 1)").font(.caption2.bold()).foregroundStyle(bird.id == selectedBirdID ? .black : .yellow)
-                                    .frame(width: 22, height: 22)
-                                    .background(bird.id == selectedBirdID ? Color.yellow : .black.opacity(0.75), in: Circle())
-                                    .frame(width: 44, height: 44).contentShape(Rectangle())
-                            }.buttonStyle(.plain)
-                                .position(x: min(width - 11, max(11, bird.box.x * width + 11)), y: min(height - 11, max(11, bird.box.y * height + 11)))
-                                .accessibilityLabel("鸟框 \(index + 1)：" + (bird.candidates.first?.chineseName ?? "待识别"))
-                                .accessibilityValue(bird.id == selectedBirdID ? "已选中" : "未选中")
-                                .accessibilityIdentifier("bird-box-" + bird.id)
+                            birdSelector(bird, index: index, width: width, height: height)
                         }
                     }
                 }.frame(width: width, height: height).contentShape(Rectangle())

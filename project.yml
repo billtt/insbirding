@@ -32,7 +32,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: '接收同一 Wi-Fi 中相机传来的照片，并在本机识别鸟类。'
         INFOPLIST_KEY_NSCameraUsageDescription: '拍摄鸟类照片并在本机识别。'
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: '将当前放大的鸟图保存到系统相册。'
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: '将鸟图和观鸟分享长图保存到系统相册。'
         INFOPLIST_KEY_UIFileSharingEnabled: YES
         INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
         CODE_SIGN_STYLE: Automatic

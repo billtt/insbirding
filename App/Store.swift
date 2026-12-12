@@ -340,16 +340,7 @@ import InsBirdingCore
         message=failed == 0 ? "已删除这一批的 \(target.photos.count) 张照片。" : "记录已删除，但有 \(failed) 个本地照片文件清理失败。"
         if failed>0 { throw PhotoLibraryAccess.failure(message) }
     }
-    func exportFiles() throws -> [URL] {
-        let dest=folder.deletingLastPathComponent().appendingPathComponent("Exports",isDirectory:true)
-        try FileManager.default.createDirectory(at:dest,withIntermediateDirectories:true)
-        let stamp=ISO8601DateFormatter().string(from:Date()).replacingOccurrences(of:":",with:"-")
-        let csv=dest.appendingPathComponent("InsBirding-\(stamp).csv"),json=dest.appendingPathComponent("InsBirding-\(stamp).json")
-        try RecordExport.csv(visibleBatches).write(to:csv,atomically:true,encoding:.utf8)
-        let encoder=JSONEncoder(); encoder.outputFormatting=[.prettyPrinted,.sortedKeys]
-        try encoder.encode(visibleBatches).write(to:json,options:.atomic)
-        return [csv,json]
-    }
+
 }
 
 struct PhotoDayOption:Identifiable,Equatable {

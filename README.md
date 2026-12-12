@@ -31,7 +31,8 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **多鸟识别**：分别框选、裁剪和识别画面中的多只鸟，点击鸟框切换目标，同时查看全图与放大图。
 - **便捷查看**：适配 iPhone 竖屏和 iPad 横屏；支持日期筛选、全屏缩放、空闲时跟随新批次，以及确认后按批删除。
 - **导入与保存**：从系统相册导入或直接拍照；将当前鸟图裁剪保存到系统相册。
-- **观鸟记录**：导出 CSV / JSON，保留鸟名、代表照片文件名，以及照片中已有的拍摄时间和地点，方便后续筛选 RAW 和整理观鸟清单。
+- **观鸟记录**：选择当日批次，导出 JSON，保留鸟名、代表照片文件名，以及照片中已有的拍摄时间和地点，方便后续筛选 RAW 和整理观鸟清单。
+- **长图分享**：将所选批次排成列表或每行两图的长图，预览后保存到相册。同鸟种默认合并，标题可编辑或留空，日期始终保留。
 
 ### 使用流程
 
@@ -58,7 +59,8 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **Multiple birds per photo**: detect, crop and classify birds individually. Tap a bounding box to switch targets and compare the full image with an enlarged crop.
 - **Field-friendly review**: layouts for portrait iPhone and landscape iPad, date filtering, full-screen zoom, automatic following of new batches when idle, and batch deletion with confirmation.
 - **Import and save**: import from Photos, take a photo, or save the current bird crop to the system photo library.
-- **Birding records**: export CSV / JSON with species, representative filenames, and capture time and location when present in the photo, for later RAW selection and checklist preparation.
+- **Birding records**: select batches from a capture date and export JSON with species, representative filenames, and capture time and location when present in the photo, for later RAW selection and checklist preparation.
+- **Shareable images**: create a list or two-column image from selected batches, preview it, then save it to Photos. Duplicate species are merged by default. Edit or omit the title while keeping the capture date.
 
 ### Workflow
 
