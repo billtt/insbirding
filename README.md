@@ -37,7 +37,7 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **观察数量**按同种鸟的拍摄时段估算。相邻批次间隔超过 5 分钟就另起一段，每段取最大同框数量，各段相加得到总数。点数量可以手调或恢复自动估算。
 - **补录 eBird** 时，进入当日汇总右上角的「eBird 补录」，逐种复制或把同一次观鸟的记录交给 [Chrome / Edge 扩展](docs/EBIRD.md)。可补填空白项，也可逐项勾选替换已有数量或 X。核对后在网页上保存。
 - **导出**在汇总中勾选鸟种，使用各自的默认图制作列表或双列长图。也可导出 JSON，包含选图、代表文件名、拍摄时间、地点和相关批次的记录，便于筛选 RAW。
-- **[Mac 照片命名](docs/DEVELOPMENT.md#mac-renamer)** 将「当日汇总 → 导出 → JSON 记录」的文件和 Lightroom 导出文件夹拖进工具，勾选照片后批量加上鸟名。原名和虚拟副本编号都会保留，例如 `白鹭_DSC01234-2.jpg`。同框多种鸟用 `+` 连接。
+- **[Mac 照片命名](docs/DEVELOPMENT.md#mac-renamer)** 选择照片文件夹，用与手机相同的检测器和 BioCLIP 模型在 Mac 本机识别。橙色「待核对」照片默认采用可用的最高分鸟名并勾选。也可导入「当日汇总 → 导出 → JSON 记录」匹配照片。改名前在缩略图网格中核对鸟名和文件名，点照片可查看大图并修改鸟名。原名和虚拟副本编号都会保留，例如 `白鹭_DSC01234-2.jpg`。同框多种鸟用 `+` 连接。
 - **[批量添加 eBird 照片](docs/EBIRD.md#按鸟名添加照片)** 在 Add Media 或 Manage Media 页面使用扩展选择照片文件夹，按鸟名匹配并确认上传。自动排除清单中已有的同名文件和 Lightroom 虚拟副本。
 
 ### 使用流程
@@ -68,7 +68,7 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **Daily summary** groups identified crops by species in two columns. Candidates with weak support are held for review. Tap a flagged crop to check it in the original frame. Accepted crops are ranked by original pixel area and estimated sharpness. Save a crop, pin your choice or return to automatic selection. A badge flags better new shots while preserving pinned choices.
 - **Observation counts and eBird** use the sum of the peak counts per species across periods separated by gaps of more than five minutes. Adjust totals manually or copy the selected species to the [Chrome / Edge helper](docs/EBIRD.md). Review additions and opt in to individual count replacements before saving your existing checklist on eBird.
 - **Export** selected species from the summary as a list or two-column image. JSON includes the same picks and source batch records for later RAW selection.
-- **[Mac photo renamer](docs/DEVELOPMENT.md#mac-renamer)** matches daily JSON records to Lightroom exports. Preview and select files before adding Chinese species names, preserving virtual copy suffixes such as `-2.jpg`.
+- **[Mac photo renamer](docs/DEVELOPMENT.md#mac-renamer)** identifies birds locally using the same Core ML models as the phone app or matches daily JSON records to Lightroom exports. Review detections, edit species names and select files before renaming. Virtual copy suffixes such as `-2.jpg` are preserved.
 - **[eBird photo uploads](docs/EBIRD.md#按鸟名添加照片)** match renamed photos to species on the Manage Media page. Review the matches before uploading. The extension skips existing filenames and Lightroom virtual copies.
 
 ### Workflow

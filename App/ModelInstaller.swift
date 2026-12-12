@@ -17,7 +17,13 @@ enum ModelLocations {
     }
     static var storage: ModelInstallStorage { ModelInstallStorage(root: root) }
     static var models: URL {
-        storage.currentModels ?? OnDeviceBioCLIP.assetFolder.appendingPathComponent("Models", isDirectory: true)
+        #if os(macOS)
+        if let bundled = Bundle.main.resourceURL?.appendingPathComponent("OfflineModels/Models"),
+           ModelInstallStorage.complete(bundled) { return bundled }
+        return storage.currentModels ?? root.appendingPathComponent("Models", isDirectory: true)
+        #else
+        return storage.currentModels ?? OnDeviceBioCLIP.assetFolder.appendingPathComponent("Models", isDirectory: true)
+        #endif
     }
     static func manifest() throws -> ModelAssetManifest {
         guard let url = Bundle.main.url(forResource: "model-manifest", withExtension: "json") else {

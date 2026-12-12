@@ -83,6 +83,10 @@ actor OnDeviceBioCLIP {
     private var model: MLModel?
     private var modelCompute: String?
     private var labels: [LocalBirdLabel]=[]
+    func knownBirdNames() -> Set<String> {
+        Set(labels.flatMap { [$0.chineseName, $0.scientificName, $0.englishName] }
+            .map { $0.filter { !$0.isWhitespace }.lowercased() }.filter { !$0.isEmpty })
+    }
     func names(matching name: String, exact: Bool = false) -> [Candidate] {
         let matches = labels.lazy.filter { label in
             [label.chineseName, label.englishName, label.scientificName].contains {
@@ -124,10 +128,12 @@ actor OnDeviceBioCLIP {
         }
     }
     func recognize(url:URL,filename:String) throws -> Recognition {
+        try recognize(data: Data(contentsOf:url, options:.mappedIfSafe), filename:filename)
+    }
+    func recognize(data:Data,filename:String) throws -> Recognition {
         try autoreleasepool {
             let start=ProcessInfo.processInfo.systemUptime
             try prepare()
-            let data=try Data(contentsOf:url,options:.mappedIfSafe)
             let metadata=PhotoMetadata.read(data,filename:filename)
             let hash=SHA256.hash(data:data).map { String(format:"%02x",$0) }.joined()
             let image=try LocalPhotoProcessing.decode(data)

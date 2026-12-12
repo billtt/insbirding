@@ -11,10 +11,22 @@ targets:
     type: application
     platform: macOS
     deploymentTarget: '14.0'
-    sources: [MacRenamer]
+    sources:
+      - MacRenamer
+      - App/OnDeviceBioCLIP.swift
+      - App/LocalPhotoProcessing.swift
+      - App/SummaryScoring.swift
+      - App/ModelInstaller.swift
+      - App/ModelDownload.swift
+      - App/Resources/model-manifest.json
+      - path: App/Resources/OfflineModels
+        type: folder
+        buildPhase: resources
     info:
       path: MacRenamer/Info.plist
       properties:
+        CFBundleShortVersionString: '1.3'
+        CFBundleVersion: '4'
         CFBundleIconFile: AppIcon.icns
         CFBundleDisplayName: InsBirding 照片命名
         LSApplicationCategoryType: public.app-category.photography

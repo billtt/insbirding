@@ -60,10 +60,7 @@ public struct PhotoNameCatalog: Sendable {
                 var names: [String] = []
                 func include(_ candidate: Candidate?) {
                     guard let candidate, selected?.contains(candidate.id.lowercased()) != false else { return }
-                    let name = candidate.chineseName.filter { !$0.isWhitespace }
-                    guard !name.isEmpty, !name.hasPrefix("."),
-                          name.rangeOfCharacter(from: .controlCharacters.union(CharacterSet(charactersIn: "/:\\"))) == nil,
-                          !names.contains(name) else { return }
+                    guard let name = BirdFilename.prefix(candidate.chineseName), !names.contains(name) else { return }
                     names.append(name)
                 }
                 for entry in entries[photo.id] ?? [] {

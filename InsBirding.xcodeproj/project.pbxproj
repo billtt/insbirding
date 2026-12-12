@@ -10,21 +10,29 @@
 		063A58D1F3B80DFD2E1BF7CE /* InsBirdingRenamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14CEF3F0E57612C45B86594 /* InsBirdingRenamer.swift */; };
 		0E5DD72C08CE690306230C54 /* BirdNameEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C172A22B092487F000AB4C70 /* BirdNameEditor.swift */; };
 		0FC8A1B514C11F27881E2E2B /* ChecklistAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFF13216C616BF4E57775BE /* ChecklistAssistant.swift */; };
+		1926EC4566E9649D99557DE8 /* ModelInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D223FE67406E42C40FEC06 /* ModelInstaller.swift */; };
 		1E67C54A70D98AED44F7B720 /* SummaryScoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */; };
 		201B7C8667F65FFA719C39F2 /* BirdShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */; };
+		205490138672393AA8940476 /* LocalPhotoProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */; };
 		246AB05A3C37CB9578BDABB0 /* InsBirdingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */; };
 		3054E1E4E9B7D74734DCB6F4 /* ModelSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214567FAC579529D1A1704DD /* ModelSetupView.swift */; };
+		3065CF35112D27F1C348A8A3 /* SummaryScoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */; };
 		3189B6CB5C033E6F6286FDB5 /* PhotoIOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C88A5DF6BBDAC45D154F5C1 /* PhotoIOTests.swift */; };
 		33BE63A0175766193BE9AC89 /* model-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 24402AC0B2D1F8CBCE482C9C /* model-manifest.json */; };
 		4C33FFE74F97A287708A4CBC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 30330C6379009BB74C0594A0 /* Assets.xcassets */; };
+		4EA1098A26311A34090FD2B6 /* OnDeviceBioCLIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */; };
 		534C337CCB4C0212844B4BC3 /* InsBirdingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5DB1C4AE85B9FA3FABA47A3E /* InsBirdingCore */; };
+		567F550D51B14914DE2671F9 /* LocalPhotoRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9736C4F9D293964A7EABB072 /* LocalPhotoRecognizer.swift */; };
 		58B6623CF8962E051677E775 /* FTPReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0C1ACBD688DA3FED4001A7 /* FTPReceiver.swift */; };
 		5FA114D15A2794F4EED83EBD /* RenameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9225E4CC3B15FF22169DE805 /* RenameSession.swift */; };
 		666E081642C85F7EE6CA81F7 /* DaySummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829ECE7F1C332A90F59792AD /* DaySummaryView.swift */; };
+		69CCED7FD606DE6D68B1DD17 /* PhotoReviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A064EC2D856073208314B2B /* PhotoReviewCard.swift */; };
 		8591004879248570E048D719 /* InsBirdingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3A435DD11D6BF3520939D77C /* InsBirdingCore */; };
+		87C46C73ED9CD75BA24ADF42 /* OfflineModels in Resources */ = {isa = PBXBuildFile; fileRef = 6252DA98865F41EA4F8E0341 /* OfflineModels */; };
 		96DE7098DB1CC11C9A01C796 /* OnDeviceBioCLIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */; };
 		997CCD3CD8E3676B5AC2A2A6 /* OfflineModels in Resources */ = {isa = PBXBuildFile; fileRef = 6252DA98865F41EA4F8E0341 /* OfflineModels */; };
 		9B5450F32EEB76CE552DF290 /* ModelSetupUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8171364E2DC6B1041144C601 /* ModelSetupUITests.swift */; };
+		A6F1C91B7AE2BB3B76BF6369 /* model-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 24402AC0B2D1F8CBCE482C9C /* model-manifest.json */; };
 		BB30FA356CD84AB5C33C0783 /* InsBirdingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 404FCC8B735136B328363790 /* InsBirdingCore */; };
 		BF05CB8535D14B5ABBA50ADF /* PhotoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA46092A5348358CC66B505D /* PhotoViews.swift */; };
 		C37960E1BCDB95FCBF330F40 /* InsBirdingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */; };
@@ -33,7 +41,9 @@
 		D06FEB10738D1E44D85C2814 /* InteractionMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062E2669948B474CF6FCF295 /* InteractionMonitor.swift */; };
 		D3F5CF8C0F1B1DFA9A756373 /* PhotoLibraryAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B916EDEC9643998E9B46EF4 /* PhotoLibraryAccess.swift */; };
 		D7D212D1DD93688E5AFBB145 /* BirdShareRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF1DD43AF42795D5F5E1FF12 /* BirdShareRendererTests.swift */; };
+		E52E9D569695111CBDABC329 /* PhotoReviewEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E670DEE21CE85ECAE9D1DDC /* PhotoReviewEditor.swift */; };
 		E60A50D2DA0CA8B9EC0FF60B /* BirdShareUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18BF0CDB802D3FDC88B88B7D /* BirdShareUITests.swift */; };
+		EB3E0868F4E1944ADD062E38 /* ModelDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF2AF61319299EF0D075DD0 /* ModelDownload.swift */; };
 		F16D9921363E38EF541CC4EC /* ModelInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D223FE67406E42C40FEC06 /* ModelInstaller.swift */; };
 		F630F7094D4EEA7F38FDEC5E /* ModelDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF2AF61319299EF0D075DD0 /* ModelDownload.swift */; };
 		F79E17207077FE2CD5C5AC02 /* BirdShareRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACF4317B459E2FDF1369BBD /* BirdShareRenderer.swift */; };
@@ -71,6 +81,8 @@
 		22EDD6571BD905946D9A2F68 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		24402AC0B2D1F8CBCE482C9C /* model-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "model-manifest.json"; sourceTree = "<group>"; };
 		30330C6379009BB74C0594A0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3A064EC2D856073208314B2B /* PhotoReviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReviewCard.swift; sourceTree = "<group>"; };
+		3E670DEE21CE85ECAE9D1DDC /* PhotoReviewEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReviewEditor.swift; sourceTree = "<group>"; };
 		412AA4C2B6F6E1EA71245120 /* InsBirdingApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsBirdingApp.swift; sourceTree = "<group>"; };
 		555C9A8287CCD013BAD4E8B7 /* LocalPhotoProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPhotoProcessing.swift; sourceTree = "<group>"; };
 		5F4DDF31C5D76A20A5DE65BB /* BirdShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirdShareView.swift; sourceTree = "<group>"; };
@@ -84,6 +96,7 @@
 		829ECE7F1C332A90F59792AD /* DaySummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaySummaryView.swift; sourceTree = "<group>"; };
 		881D1CEEE62AD9A85898AE77 /* InsBirdingUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsBirdingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9225E4CC3B15FF22169DE805 /* RenameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameSession.swift; sourceTree = "<group>"; };
+		9736C4F9D293964A7EABB072 /* LocalPhotoRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPhotoRecognizer.swift; sourceTree = "<group>"; };
 		A4F3FAE52C1A54A9EB45A7B6 /* OnDeviceBioCLIP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceBioCLIP.swift; sourceTree = "<group>"; };
 		B7CC4E69C6F6475D2F529C2C /* InsBirdingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsBirdingUITests.swift; sourceTree = "<group>"; };
 		B94DECF34C1E223174FB07C7 /* SummaryScoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryScoring.swift; sourceTree = "<group>"; };
@@ -218,6 +231,9 @@
 			children = (
 				763BE43FE47C829FD5DA162B /* Info.plist */,
 				F14CEF3F0E57612C45B86594 /* InsBirdingRenamer.swift */,
+				9736C4F9D293964A7EABB072 /* LocalPhotoRecognizer.swift */,
+				3A064EC2D856073208314B2B /* PhotoReviewCard.swift */,
+				3E670DEE21CE85ECAE9D1DDC /* PhotoReviewEditor.swift */,
 				9225E4CC3B15FF22169DE805 /* RenameSession.swift */,
 			);
 			path = MacRenamer;
@@ -249,6 +265,7 @@
 			buildConfigurationList = 1F01FCAC0739477317929961 /* Build configuration list for PBXNativeTarget "InsBirdingRenamer" */;
 			buildPhases = (
 				10694CC02624282AC7F65EA7 /* Sources */,
+				DD875B962090055B1C8EEED2 /* Resources */,
 				81FB6C331950FD38BF013B20 /* Frameworks */,
 				0BB1E7EF46E3B07D220E63A0 /* Build macOS app icon */,
 			);
@@ -360,6 +377,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DD875B962090055B1C8EEED2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				87C46C73ED9CD75BA24ADF42 /* OfflineModels in Resources */,
+				A6F1C91B7AE2BB3B76BF6369 /* model-manifest.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -392,7 +418,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				063A58D1F3B80DFD2E1BF7CE /* InsBirdingRenamer.swift in Sources */,
+				205490138672393AA8940476 /* LocalPhotoProcessing.swift in Sources */,
+				567F550D51B14914DE2671F9 /* LocalPhotoRecognizer.swift in Sources */,
+				EB3E0868F4E1944ADD062E38 /* ModelDownload.swift in Sources */,
+				1926EC4566E9649D99557DE8 /* ModelInstaller.swift in Sources */,
+				4EA1098A26311A34090FD2B6 /* OnDeviceBioCLIP.swift in Sources */,
+				69CCED7FD606DE6D68B1DD17 /* PhotoReviewCard.swift in Sources */,
+				E52E9D569695111CBDABC329 /* PhotoReviewEditor.swift in Sources */,
 				5FA114D15A2794F4EED83EBD /* RenameSession.swift in Sources */,
+				3065CF35112D27F1C348A8A3 /* SummaryScoring.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

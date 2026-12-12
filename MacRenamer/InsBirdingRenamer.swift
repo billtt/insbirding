@@ -7,7 +7,7 @@ struct InsBirdingRenamer: App {
         Window("InsBirding 照片命名", id: "renamer") {
             RenameView()
         }
-        .defaultSize(width: 920, height: 620)
+        .defaultSize(width: 1040, height: 690)
         .windowResizability(.contentMinSize)
         .commands { CommandGroup(replacing: .newItem) {} }
     }
@@ -15,7 +15,9 @@ struct InsBirdingRenamer: App {
 
 private struct RenameView: View {
     @State private var session = RenameSession()
+    @State private var editing: PhotoRenamePlan.Row?
     @State private var readyOnly = false
+    @State private var showBirds = true
     @State private var isUndo = false
     @State private var confirming = false
     @Environment(\.colorScheme) private var scheme
@@ -27,15 +29,32 @@ private struct RenameView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                sourceButton(folder: false)
+                VStack(alignment: .leading, spacing: 7) {
+                    Picker("命名方式", selection: Binding(get: { session.mode }, set: { session.switchMode($0) })) {
+                        Text("本地识别").tag(RenameSession.Mode.local)
+                        Text("导入手机记录").tag(RenameSession.Mode.records)
+                    }.pickerStyle(.segmented).labelsHidden()
+                    if session.mode == .local {
+                        Label(session.modelsReady ? "BioCLIP · 离线识别" : "尚未准备模型", systemImage: "cpu")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                }.frame(width: 212)
+                if session.mode == .records { sourceButton(folder: false) }
                 sourceButton(folder: true)
             }
+            .disabled(session.busy)
             .padding(.horizontal, 22).padding(.vertical, 18)
-            previewHeader
+            previewHeader.disabled(session.busy)
             Divider()
             Group {
                 if session.busy {
-                    ProgressView("正在处理…")
+                    VStack(spacing: 16) {
+                        ProgressView(value: session.fraction).frame(width: 320)
+                        Text(session.message).lineLimit(1).truncationMode(.middle)
+                        if session.cancellable { Button("停止") { session.cancel() } }
+                    }
+                } else if session.mode == .local && !session.modelsReady {
+                    modelSetup
                 } else if let plan = session.plan {
                     preview(plan)
                 } else {
@@ -45,11 +64,17 @@ private struct RenameView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(nsColor: .textBackgroundColor))
             Divider()
-            footer
+            footer.disabled(session.busy)
         }
-        .frame(minWidth: 780, minHeight: 500)
+        .frame(minWidth: 920, minHeight: 540)
         .tint(accent)
-        .disabled(session.busy)
+        .onChange(of: session.mode) { readyOnly = false }
+        .onChange(of: session.folder) { readyOnly = false }
+        .sheet(item: $editing) { row in
+            if let plan = session.plan {
+                PhotoReviewEditor(plan: plan, row: row, review: session.reviews[row.id]) { session.edit(row, to: $0) }
+            }
+        }
         .dropDestination(for: URL.self) { urls, _ in session.receive(urls) }
         .alert(isUndo ? "撤销上次重命名？" : "重命名 \(session.selected.count) 张照片？", isPresented: $confirming) {
             Button("取消", role: .cancel) {}
@@ -70,7 +95,7 @@ private struct RenameView: View {
 
     private func sourceButton(folder: Bool) -> some View {
         let url = folder ? session.folder : session.recordURL
-        let label = folder ? "Lightroom 导出文件夹" : "InsBirding 记录"
+        let label = folder ? (session.mode == .local ? "待识别照片文件夹" : "Lightroom 导出文件夹") : "InsBirding 记录"
         let hint = folder ? "选择或拖入照片文件夹" : "选择或拖入 JSON 文件"
         return Button { session.choose(folder: folder) } label: {
             HStack(spacing: 13) {
@@ -104,30 +129,60 @@ private struct RenameView: View {
                 Text([catalog.date, "\(catalog.species.count) 种鸟", "\(catalog.photoCount) 张记录"].compactMap { $0 }.joined(separator: " · "))
                     .foregroundStyle(.secondary)
             }
+            if session.mode == .local, let plan = session.plan {
+                Text("已处理 \(session.reviews.count) 张 · 待核对 \(plan.rows.filter { $0.status == .review }.count) 张")
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
             if let plan = session.plan, !plan.rows.isEmpty {
                 let all = plan.eligible
+                if session.mode == .local {
+                    Picker("缩略图范围", selection: $showBirds) {
+                        Text("鸟图").tag(true)
+                        Text("全图").tag(false)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 114)
+                    .help("鸟图会放大照片中的所有鸟，未检测到鸟时显示全图")
+                }
                 Toggle("只看可命名", isOn: $readyOnly)
-                Button(all == session.selected ? "取消全选" : "全选可命名") {
+                Button(!all.isEmpty && all == session.selected ? "取消全选" : "全选可命名") {
                     session.selected = all == session.selected ? [] : all
                 }
                 .disabled(all.isEmpty)
             }
             Button { session.refresh() } label: { Image(systemName: "arrow.clockwise") }
-                .help("重新读取记录和文件夹").disabled(session.recordURL == nil)
+                .help("刷新文件夹，继续识别新增或变动的照片")
+                .disabled(session.mode == .local ? session.folder == nil || !session.modelsReady : session.recordURL == nil)
                 .keyboardShortcut("r", modifiers: .command)
         }
         .padding(.horizontal, 22).padding(.bottom, 12)
+    }
+
+    private var modelSetup: some View {
+        let bundled = (try? ModelLocations.manifest()).flatMap(ModelLocations.bundledSources) != nil
+        return VStack(spacing: 14) {
+            Image(systemName: "cpu").font(.largeTitle).foregroundStyle(accent)
+            Text("准备本机识别模型").font(.title2.bold())
+            Text(bundled ? "使用随应用提供的模型文件。" : "首次从 GitHub 下载约 1.31 GB 的模型，之后可离线识别。")
+            Text("安装需约 4.5 GB 可用空间。导入手机记录无需模型。").foregroundStyle(.secondary)
+            Button(bundled ? "安装本地模型" : "下载并安装模型") { session.refresh(install: true) }
+                .buttonStyle(.borderedProminent).controlSize(.large)
+        }
     }
 
     private var instructions: some View {
         VStack(spacing: 13) {
             Image(systemName: "bird.fill").font(.system(size: 46)).foregroundStyle(accent)
                 .padding(.bottom, 4)
-            Text("给 Lightroom 导出照片加上鸟名").font(.title2.weight(.semibold))
-            Text("在 InsBirding 的「当日汇总」中点「导出」→「JSON 记录」，将文件传到 Mac。")
-            Text("选好记录和照片文件夹后，可逐张核对新文件名。")
-                .foregroundStyle(.secondary)
+            if session.mode == .local {
+                Text("在 Mac 上识别照片中的鸟").font(.title2.weight(.semibold))
+                Text("选择或拖入照片文件夹，自动识别未命名的照片。照片只在本机处理。")
+                Text("点缩略图查看鸟框、候选鸟名和分数，确认后再批量改名。").foregroundStyle(.secondary)
+            } else {
+                Text("给 Lightroom 导出照片加上鸟名").font(.title2.weight(.semibold))
+                Text("在 InsBirding 的「当日汇总」中点「导出」→「JSON 记录」，将文件传到 Mac。")
+                Text("选好记录和照片文件夹后，可对照缩略图核对新文件名。").foregroundStyle(.secondary)
+            }
             HStack(spacing: 14) {
                 Text("DSC01234-2.jpg").foregroundStyle(.secondary)
                 Image(systemName: "arrow.right").foregroundStyle(.tertiary)
@@ -151,34 +206,21 @@ private struct RenameView: View {
                                        description: Text("关闭「只看可命名」可查看全部匹配状态。"))
             }
         } else {
-            Table(rows) {
-                TableColumn("选择") { row in
-                    Toggle("选择 \(row.original)", isOn: Binding(
-                        get: { session.selected.contains(row.id) },
-                        set: { enabled in
-                            if enabled { session.selected.insert(row.id) }
-                            else { session.selected.remove(row.id) }
-                        }
-                    ))
-                    .labelsHidden().disabled(!row.canRename).padding(.vertical, 5)
-                }.width(44)
-                TableColumn("原文件名") { row in
-                    Text(row.original).lineLimit(1).truncationMode(.middle).help(row.original)
-                }.width(min: 170, ideal: 255)
-                TableColumn("新文件名") { row in
-                    if let name = row.proposed {
-                        (Text(String(name.dropLast(row.original.count))).foregroundColor(accent).bold() + Text(row.original))
-                            .lineLimit(1).truncationMode(.middle).help(name)
-                    } else {
-                        Text("—").foregroundStyle(.tertiary)
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250, maximum: 360), spacing: 16)], spacing: 16) {
+                    ForEach(rows) { row in
+                        PhotoReviewCard(plan: plan, row: row, review: session.reviews[row.id],
+                                        showBirds: showBirds, accent: accent, selected: Binding(
+                            get: { session.selected.contains(row.id) },
+                            set: { enabled in
+                                if enabled { session.selected.insert(row.id) }
+                                else { session.selected.remove(row.id) }
+                            }
+                        )) { editing = row }
                     }
-                }.width(min: 220, ideal: 345)
-                TableColumn("状态") { row in
-                    Text(row.status.rawValue)
-                        .foregroundStyle(row.canRename ? accent : [.alreadyNamed, .unmatched].contains(row.status) ? Color.secondary : Color.orange)
-                }.width(98)
+                }
+                .padding(.horizontal, 22).padding(.vertical, 16)
             }
-            .tableStyle(.inset(alternatesRowBackgrounds: true))
         }
     }
 

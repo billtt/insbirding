@@ -5,6 +5,7 @@ import InsBirdingCore
 
 /// Serial ImageIO work keeps a day's worth of camera JPEGs out of memory.
 actor SummaryScoring {
+    #if os(iOS)
     static let shared = SummaryScoring()
 
     struct Result: Sendable {
@@ -69,6 +70,7 @@ actor SummaryScoring {
         return (quality.merging(embedded) { _, new in new }, missing)
     }
 
+    #endif
     static func originalSize(_ source: CGImageSource) -> CGSize? {
         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
