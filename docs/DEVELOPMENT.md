@@ -9,6 +9,7 @@ This guide covers the source tree, builds, model assets, tests and runtime const
 | 目录 | 内容 |
 | --- | --- |
 | `App/` | SwiftUI 界面、FTP 服务、照片导入、本地 Core ML 推理和识别队列 |
+| `MacRenamer/` | Mac 照片命名工具的 SwiftUI 窗口及操作流程 |
 | `Core/` | 分批、EXIF、候选排序、记录导出、多鸟去重与空闲跟随规则 |
 | `Tests/` | Swift Package 测试；仅使用合成元数据和测试记录 |
 | `AppTests/` | 照片处理、记录保存与批次删除测试 |
@@ -42,6 +43,24 @@ xcodebuild -project InsBirding.xcodeproj -scheme InsBirding \
 ```
 
 A clean checkout can build the source and run the core tests. On first launch, the app offers to download, verify and install the pinned model release. Alternatively, prepare an offline build using the script below. Recognition remains local; there is no Mac or cloud inference fallback. Python and ExifTool are development tools, not runtime dependencies of the iOS app.
+
+<a id="mac-renamer"></a>
+
+## Mac 照片命名 / Mac photo renamer
+
+在 macOS 14 或更高版本上，选中 Xcode 的 `InsBirdingRenamer` scheme 即可运行。也可以从仓库根目录构建本地签名的通用应用。此工具无需模型、网络或连接手机。
+
+```sh
+xcodebuild -project InsBirding.xcodeproj -scheme InsBirdingRenamer \
+  -configuration Release -destination 'generic/platform=macOS' \
+  ONLY_ACTIVE_ARCH=NO ARCHS='arm64 x86_64' -derivedDataPath build/renamer build
+open build/renamer/Build/Products/Release/InsBirdingRenamer.app
+```
+
+1. 在 InsBirding 的「当日汇总」中点「导出」，勾选需要的鸟种，选择「JSON 记录」并传到 Mac。eBird 补录文件缺少文件名。工具也能读取原始 `records.json`。
+2. 选择或拖入记录和 Lightroom 导出文件夹。保留相机文件名即可，扩展名和大小写可以不同。工具会逐张匹配所选鸟种在相关批次中的照片，包括非代表图。手工修正的名字优先。不同照片共用一个文件名且鸟名有冲突时会跳过。
+3. 核对预览，取消勾选不需要的照片，确认重命名。例如 `DSC01234.jpg` 变成 `白鹭_DSC01234.jpg`，`DSC01234-2.jpg` 变成 `白鹭_DSC01234-2.jpg`。精确匹配优先于虚拟副本编号匹配。多鸟示例为 `白鹭+苍鹭_DSC01235.jpg`。
+4. 只处理所选文件夹第一层的常用导出图像格式，跳过隐藏文件、符号链接、RAW、XMP 和已有的目标文件。原图内容和元数据保持不变。窗口内可撤销最近一批改名，关闭窗口前请检查结果。改名和撤销都会跳过被替换或修改过的文件。
 
 ## 模型与资产 / Models and assets
 
@@ -239,7 +258,7 @@ DEBUG 参数包括 `--start-receiver`、`--isolated-receiver-test`、`--benchmar
 
 参见[使用说明](EBIRD.md)。`Core/ObservationCounts.swift` 基于汇总纳入的鸟框，按照片 ID 和框位置去重。同种鸟相邻批次按相机拍摄时间分段，间隔超过 5 分钟时新开一段。每段取同框最大数，自动总数为各段之和。未记录拍摄时间的照片不单独成段，整组都没有有效时间时回退到整组的同框最大值。手调总数优先。扩展传输格式为 `InsBirding/eBird-1`，与完整分享 JSON 独立。
 
-运行 `node --test tools/test_ebird_extension.mjs` 验证数据校验、匹配、预览、清单变更和重复执行。只用合成页面和数据测试写入。页面读取和写入入口集中在 `BrowserExtension/checklist.mjs`，网页结构变化时要重新验证物种行、代码和日期。不要保存真实页面、账号或清单 ID 到测试夹具。
+运行 `node --test tools/test_ebird*.mjs` 验证数据校验、匹配、预览、清单变更、照片去重和重复执行。只用合成页面和数据测试写入。数量编辑入口在 `BrowserExtension/checklist.mjs`。媒体页使用 `media-core.js` 读取鸟种、已有文件名和上传控件，`media-panel.js` 在隔离环境中处理文件夹选择和确认。网页结构变化时要重新验证这些控件。不要保存真实页面、账号或清单 ID 到测试夹具。
 
 ## 网络与后台 / Networking and background execution
 

@@ -46,8 +46,9 @@ export function matchEntries(entries, fields) {
     if (matches.length > 1) return { entry, status: "duplicate" }
     const field = matches[0]
     let status = entry.code ? "code" : "name"
-    if (field.value !== "") status = field.value === String(entry.count) ? "same" : "conflict"
-    else if (!field.editable) status = "locked"
+    if (!field.editable) status = "locked"
+    else if (field.value === String(entry.count)) status = "same"
+    else if (field.value !== "") status = /^(?:\d+|x)$/i.test(field.value) ? "replace" : "conflict"
     return { entry, field, status }
   })
   const seen = new Map()
@@ -96,10 +97,15 @@ export function checklistPage(request) {
         !Number.isSafeInteger(item.count) || item.count < 1 || item.count > 99999999) continue
     const { input } = matches[0]
     const value = String(item.count)
-    if (!input.isConnected || !visible(input) || !editable(input) || input.value !== "" ||
-        (input.maxLength > 0 && value.length > input.maxLength)) continue
+    // An ordinary fill is blank-only. Only an explicitly selected replacement
+    // carries the exact old value from the preview, never from the draft.
+    const expected = item.replaceValue ?? ""
+    if (typeof expected !== "string" || (expected !== "" && !/^(?:\d+|x)$/i.test(expected)) ||
+        expected === value || (input.maxLength > 0 && value.length > input.maxLength)) continue
+    const unchanged = () => input.isConnected && visible(input) && editable(input) && input.value === expected
+    if (!unchanged()) continue
     input.focus({ preventScroll: true })
-    if (input.value !== "" || !input.isConnected || !editable(input)) continue
+    if (!unchanged()) continue
     input.value = value
     input.dispatchEvent(new Event("input", { bubbles: true }))
     input.dispatchEvent(new Event("change", { bubbles: true }))

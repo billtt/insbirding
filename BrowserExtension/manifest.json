@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "InsBirding · eBird 补录",
-  "version": "1.0.0",
-  "description": "核对 InsBirding 当日鸟种和数量，只填写 eBird 清单的空白数量。由你检查并保存。",
+  "version": "1.2.0",
+  "description": "补填或替换 eBird 清单中的观察数量，在 Manage Media 按鸟名匹配照片并去重后上传。",
   "permissions": ["activeTab", "scripting"],
   "action": {
     "default_title": "InsBirding · eBird 补录",

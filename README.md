@@ -35,8 +35,10 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **当日汇总**按拍摄日期和鸟种双列展示，结合鸟框像素、检测分数、鸟种分数、清晰度和同批多张照片的结果筛选。证据不足的候选鸟名可在“待核对”中点回原图确认或更正。点鸟种可查看按鸟框像素和估算清晰度排序的鸟图，手选默认图或恢复自动选择。手选后有更好的新图时会提示。每种鸟的默认图可单独保存。
 - **修改鸟名**时，点汇总中某个鸟种，再点鸟名右侧的铅笔。可以手输新名字，或直接选当天已有鸟种。保存后会更新这组鸟图和主界面批次名。同名鸟种自动合并，优先保留目标鸟种的手选图。
 - **观察数量**按同种鸟的拍摄时段估算。相邻批次间隔超过 5 分钟就另起一段，每段取最大同框数量，各段相加得到总数。点数量可以手调或恢复自动估算。
-- **补录 eBird** 时，进入当日汇总右上角的「eBird 补录」，逐种复制或把同一次观鸟的记录交给 [Chrome / Edge 扩展](docs/EBIRD.md)。扩展只填原清单中的空白数量，保存由你确认。
+- **补录 eBird** 时，进入当日汇总右上角的「eBird 补录」，逐种复制或把同一次观鸟的记录交给 [Chrome / Edge 扩展](docs/EBIRD.md)。可补填空白项，也可逐项勾选替换已有数量或 X。核对后在网页上保存。
 - **导出**在汇总中勾选鸟种，使用各自的默认图制作列表或双列长图。也可导出 JSON，包含选图、代表文件名、拍摄时间、地点和相关批次的记录，便于筛选 RAW。
+- **[Mac 照片命名](docs/DEVELOPMENT.md#mac-renamer)** 将「当日汇总 → 导出 → JSON 记录」的文件和 Lightroom 导出文件夹拖进工具，勾选照片后批量加上鸟名。原名和虚拟副本编号都会保留，例如 `白鹭_DSC01234-2.jpg`。同框多种鸟用 `+` 连接。
+- **[批量添加 eBird 照片](docs/EBIRD.md#按鸟名添加照片)** 在 Add Media 或 Manage Media 页面使用扩展选择照片文件夹，按鸟名匹配并确认上传。自动排除清单中已有的同名文件和 Lightroom 虚拟副本。
 
 ### 使用流程
 
@@ -64,8 +66,10 @@ Real-time, on-device bird identification for iPhone and iPad, with automatic pho
 - **Field-friendly review**: layouts for portrait iPhone and landscape iPad, date filtering, full-screen zoom, automatic following of new batches when idle, and batch deletion with confirmation.
 - **Import and save** photos from the camera or Photos. Tap outside a bird box to zoom and pan the full photo. Save either the original or a bird crop.
 - **Daily summary** groups identified crops by species in two columns. Candidates with weak support are held for review. Tap a flagged crop to check it in the original frame. Accepted crops are ranked by original pixel area and estimated sharpness. Save a crop, pin your choice or return to automatic selection. A badge flags better new shots while preserving pinned choices.
-- **Observation counts and eBird** use the sum of the peak counts per species across periods separated by gaps of more than five minutes. Adjust totals manually or copy the selected species to the [Chrome / Edge helper](docs/EBIRD.md). Review the proposed additions and save your existing checklist on eBird.
+- **Observation counts and eBird** use the sum of the peak counts per species across periods separated by gaps of more than five minutes. Adjust totals manually or copy the selected species to the [Chrome / Edge helper](docs/EBIRD.md). Review additions and opt in to individual count replacements before saving your existing checklist on eBird.
 - **Export** selected species from the summary as a list or two-column image. JSON includes the same picks and source batch records for later RAW selection.
+- **[Mac photo renamer](docs/DEVELOPMENT.md#mac-renamer)** matches daily JSON records to Lightroom exports. Preview and select files before adding Chinese species names, preserving virtual copy suffixes such as `-2.jpg`.
+- **[eBird photo uploads](docs/EBIRD.md#按鸟名添加照片)** match renamed photos to species on the Manage Media page. Review the matches before uploading. The extension skips existing filenames and Lightroom virtual copies.
 
 ### Workflow
 

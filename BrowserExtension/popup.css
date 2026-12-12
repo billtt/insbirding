@@ -32,3 +32,7 @@ input[type=checkbox] { margin: 0; width: 17px; height: 17px; accent-color: #0075
 #result:not(:empty) { background: #dff1ed; color: #005749 }
 #error:not(:empty) { background: #fff0de; color: #793e00; margin: 0 18px 16px }
 p:empty, [hidden] { display: none !important }
+.media { background: #e5f3ef; padding: 12px 14px; border-radius: 12px; margin-bottom: 14px }
+.media .note { margin: 2px 0 10px }
+#media { background: #007568; color: white; width: 100% }
+#start:has(#counts[hidden]) .media { margin: 0 }

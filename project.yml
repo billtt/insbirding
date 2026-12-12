@@ -7,6 +7,34 @@ packages:
   InsBirdingCore:
     path: .
 targets:
+  InsBirdingRenamer:
+    type: application
+    platform: macOS
+    deploymentTarget: '14.0'
+    sources: [MacRenamer]
+    info:
+      path: MacRenamer/Info.plist
+      properties:
+        CFBundleIconFile: AppIcon.icns
+        CFBundleDisplayName: InsBirding 照片命名
+        LSApplicationCategoryType: public.app-category.photography
+    dependencies:
+      - package: InsBirdingCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.insbirding.renamer
+        SWIFT_VERSION: '5.0'
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: '-'
+        ENABLE_HARDENED_RUNTIME: YES
+    postBuildScripts:
+      - name: Build macOS app icon
+        script: /bin/sh "$SRCROOT/tools/renamer_icon.sh"
+        inputFiles:
+          - $(SRCROOT)/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          - $(SRCROOT)/tools/renamer_icon.sh
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/AppIcon.icns
   InsBirding:
     type: application
     platform: iOS
@@ -66,6 +94,10 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: '5.0'
 schemes:
+  InsBirdingRenamer:
+    build:
+      targets:
+        InsBirdingRenamer: all
   InsBirding:
     build:
       targets:

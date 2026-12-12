@@ -9,6 +9,12 @@
 <body>
   <header><strong>InsBirding</strong><span>eBird 补录</span><button id="back" hidden>重新粘贴</button></header>
   <section id="start">
+    <div class="media">
+      <h1>按鸟名添加照片</h1>
+      <p class="note">在 Add Media 或 Manage Media 页选择已命名的照片文件夹，核对后批量上传。</p>
+      <button id="media">打开照片匹配面板</button>
+    </div>
+    <div id="counts">
     <h1>补齐一张已有清单</h1>
     <ol>
       <li>在 eBird 清单中点 <b>Edit Species</b>，显示所有鸟种。</li>
@@ -22,16 +28,17 @@
       <button id="preview" class="primary">匹配并预览</button>
     </div>
     <p class="note">在本机处理，无需 API 密钥。预览不会改动网页。</p>
+    </div>
   </section>
   <section id="review" hidden>
     <h1 id="day"></h1>
     <p id="summary"></p>
-    <div class="line" id="controls"><span>仅勾选确认要补录的鸟种</span><button id="select">全选代码匹配</button></div>
+    <div class="line" id="controls"><span>已有数量需逐项勾选</span><button id="select">全选代码匹配空白项</button></div>
     <div id="rows"></div>
     <div id="confirm">
       <label><input id="check" type="checkbox">已核对日期、地点、时段、鸟种和观察数量</label>
-      <button id="fill" class="primary" disabled>填写空白项</button>
-      <p class="note">已有记录会保留。核对后请自行在 eBird 点击 Save。</p>
+      <button id="fill" class="primary" disabled>填写所选鸟种</button>
+      <p class="note">勾选已有数量或 X 的鸟种会直接替换原值。请核对后自行在 eBird 点击 Save。</p>
     </div>
     <p id="result" role="status"></p>
   </section>
